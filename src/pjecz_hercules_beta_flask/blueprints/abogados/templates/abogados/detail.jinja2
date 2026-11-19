@@ -3,10 +3,10 @@
 {% import 'macros/modals.jinja2' as modals %}
 {% import 'macros/topbar.jinja2' as topbar %}
 
-{% block title %}Abogado Salud {{ abogado.nombre }}{% endblock %}
+{% block title %}Abogado Saludesimo {{ abogado.nombre }}{% endblock %}
 
 {% block topbar_actions %}
-    {% call topbar.page_buttons('Abogado Salud ' + abogado.nombre) %}
+    {% call topbar.page_buttons('Abogado Saludesimo ' + abogado.nombre) %}
         {{ topbar.button_previous('Abogados registrados ', url_for('abogados.list_active')) }}
         {% if current_user.can_edit('ABOGADOS') %}
         {{ topbar.button_edit('Editar', url_for('abogados.edit', abogado_id=abogado.id)) }}

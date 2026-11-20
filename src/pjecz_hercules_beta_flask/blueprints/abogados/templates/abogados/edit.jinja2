@@ -2,10 +2,10 @@
 {% import 'macros/form.jinja2' as f with context %}
 {% import 'macros/topbar.jinja2' as topbar %}
 
-{% block title %}Editars {{ abogado.nombre }}{% endblock %}
+{% block title %}Editar {{ abogado.nombre }}{% endblock %}
 
 {% block topbar_actions %}
-    {{ topbar.page('Editars ' + abogado.nombre) }}
+    {{ topbar.page('Editar ' + abogado.nombre) }}
 {% endblock %}
 
 {% block content %}

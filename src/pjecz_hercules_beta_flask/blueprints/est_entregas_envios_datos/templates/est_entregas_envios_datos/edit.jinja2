@@ -1,0 +1,24 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/form.jinja2' as f with context %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Editar Dato Capturado #{{ dato.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {{ topbar.page('Editar Dato Capturado #' + dato.id|string) }}
+{% endblock %}
+
+{% block content %}
+    {% call f.card() %}
+        {% set form_kwargs = {'est_entrega_envio_dato_id': dato.id} %}
+        {% call f.form_tag('est_entregas_envios_datos.edit', fid='est_dato_form', **form_kwargs) %}
+            {% call f.form_group(form.est_entrega_envio) %}{% endcall %}
+            {% call f.form_group(form.est_variable) %}{% endcall %}
+            {% call f.form_group(form.valor_numerico) %}{% endcall %}
+            {% call f.form_group(form.valor_texto) %}{% endcall %}
+            {% call f.form_group(form.valor_booleano) %}{% endcall %}
+            {% call f.form_group(form.metadatos_extra) %}{% endcall %}
+            {% call f.form_group(form.guardar) %}{% endcall %}
+        {% endcall %}
+    {% endcall %}
+{% endblock %}

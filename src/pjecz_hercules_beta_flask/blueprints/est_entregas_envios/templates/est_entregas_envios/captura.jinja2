@@ -1,0 +1,169 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {{ topbar.button_previous('Mis Entregas', url_for('est_entregas_envios.mis_entregas')) }}
+        {% if current_user.can_view('EST ENTREGAS ENVIOS') %}
+            {{ topbar.button('Detalle Envío', url_for('est_entregas_envios.detail', est_entrega_envio_id=envio.id), 'mdi mdi-file-document') }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+<!-- Resumen del Informe -->
+<div class="card mb-3 shadow-sm border-0">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 class="card-title text-primary mb-1">
+                    <span class="mdi mdi-office-building"></span> {{ envio.est_unidad.clave }} - {{ envio.est_unidad.descripcion }}
+                </h4>
+                <p class="text-muted mb-0">
+                    <strong>Periodo:</strong> {{ envio.est_entrega.descripcion }} ({{ envio.est_entrega.clave }}) |
+                    <strong>Autoridad:</strong> {{ envio.est_unidad.autoridad.clave if envio.est_unidad.autoridad else 'N/A' }} |
+                    <strong>Fecha Límite:</strong> {{ envio.est_entrega.fecha_termino.strftime('%Y-%m-%d') }}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <span class="fs-6">Estado:</span>
+                {% if envio.estado == 'APROBADO' %}
+                    <span class="badge bg-success fs-6"><span class="mdi mdi-check-circle"></span> APROBADO</span>
+                {% elif envio.estado == 'EN_REVISION' %}
+                    <span class="badge bg-primary fs-6"><span class="mdi mdi-clock-outline"></span> EN REVISIÓN</span>
+                {% elif envio.estado == 'RECHAZADO' %}
+                    <span class="badge bg-danger fs-6"><span class="mdi mdi-alert-circle"></span> RECHAZADO</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark fs-6"><span class="mdi mdi-pencil"></span> BORRADOR EN CAPTURA</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if envio.comentarios_revision %}
+            <div class="alert alert-warning mt-3 mb-0">
+                <strong><span class="mdi mdi-comment-alert-outline"></span> Observaciones de la Secretaría Técnica y de Planeación:</strong>
+                <p class="mb-0 mt-1">{{ envio.comentarios_revision }}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not es_editable %}
+    <div class="alert alert-secondary">
+        <span class="mdi mdi-lock"></span> Este formulario se encuentra en modo <strong>solo lectura</strong> porque ya fue enviado para dictamen o el periodo ha concluido.
+    </div>
+{% endif %}
+
+<!-- Formulario Dinámico de Variables -->
+<form method="POST" action="{{ url_for('est_entregas_envios.captura', est_entrega_envio_id=envio.id) }}" id="formCaptura">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-dark">
+                <span class="mdi mdi-format-list-numbered"></span> Variables a Reportar ({{ unidades_vars|length }})
+            </h5>
+            <small class="text-muted">Los campos marcados con <span class="text-danger">*</span> son obligatorios</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%">#</th>
+                            <th style="width: 20%">Variable</th>
+                            <th style="width: 35%">Descripción y Unidad</th>
+                            <th style="width: 25%">Valor a Registrar</th>
+                            <th style="width: 15%">Notas / Desglose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if unidades_vars %}
+                            {% for uv in unidades_vars %}
+                                {% set var = uv.est_variable %}
+                                {% set dato = datos_guardados.get(var.id) %}
+                                <tr>
+                                    <td class="text-muted fw-bold">{{ uv.orden }}</td>
+                                    <td>
+                                        <strong>{{ var.clave }}</strong>
+                                        {% if uv.obligatoria %}
+                                            <span class="text-danger" title="Campo obligatorio">*</span>
+                                        {% endif %}
+                                        <br>
+                                        <span class="badge bg-info text-dark">{{ var.tipo_dato }}</span>
+                                    </td>
+                                    <td>
+                                        <span>{{ var.descripcion }}</span>
+                                        {% if var.unidad_medida %}
+                                            <br><small class="text-muted"><span class="mdi mdi-ruler"></span> Unidad: <strong>{{ var.unidad_medida }}</strong></small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if var.tipo_dato in ['INT', 'DECIMAL'] %}
+                                            <input type="number"
+                                                   step="{% if var.tipo_dato == 'DECIMAL' %}0.0001{% else %}1{% endif %}"
+                                                   name="var_{{ var.id }}"
+                                                   id="var_{{ var.id }}"
+                                                   class="form-control"
+                                                   value="{{ dato.valor_numerico if (dato and dato.valor_numerico is not none) else '' }}"
+                                                   placeholder="0"
+                                                   {% if not es_editable %}disabled{% endif %}>
+                                        {% elif var.tipo_dato == 'BOOLEAN' %}
+                                            <div class="form-check form-switch fs-5">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       role="switch"
+                                                       name="var_{{ var.id }}"
+                                                       id="var_{{ var.id }}"
+                                                       value="1"
+                                                       {% if dato and dato.valor_booleano %}checked{% endif %}
+                                                       {% if not es_editable %}disabled{% endif %}>
+                                                <label class="form-check-label fs-6 text-muted" for="var_{{ var.id }}">SI / NO</label>
+                                            </div>
+                                        {% else %}
+                                            <input type="text"
+                                                   name="var_{{ var.id }}"
+                                                   id="var_{{ var.id }}"
+                                                   class="form-control"
+                                                   value="{{ dato.valor_texto if (dato and dato.valor_texto is not none) else '' }}"
+                                                   placeholder="Escriba el valor..."
+                                                   {% if not es_editable %}disabled{% endif %}>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <input type="text"
+                                               name="nota_{{ var.id }}"
+                                               class="form-control form-control-sm"
+                                               placeholder="Nota al pie (opcional)"
+                                               value="{{ (dato.metadatos_extra or {}).get('nota', '') if dato else '' }}"
+                                               {% if not es_editable %}disabled{% endif %}>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No hay variables configuradas para esta unidad de estadística. Contacte al Administrador.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if es_editable and unidades_vars %}
+            <div class="card-footer bg-white p-3 d-flex justify-content-between align-items-center">
+                <button type="submit" name="accion" value="guardar_borrador" class="btn btn-outline-secondary">
+                    <span class="mdi mdi-content-save-outline"></span> Guardar Borrador
+                </button>
+                <button type="submit" name="accion" value="enviar" class="btn btn-success btn-lg text-white" onclick="return confirm('¿Está seguro de enviar este informe a revisión? Verifique que las cifras sean las correctas.');">
+                    <span class="mdi mdi-send-check"></span> Enviar Informe a STP
+                </button>
+            </div>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

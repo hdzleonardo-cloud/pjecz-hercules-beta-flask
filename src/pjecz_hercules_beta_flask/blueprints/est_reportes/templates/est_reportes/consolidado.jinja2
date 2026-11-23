@@ -1,0 +1,141 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {{ topbar.button_previous('Tablero STP', url_for('est_reportes.index', est_entrega_id=entrega.id)) }}
+        <a class="btn btn-sm btn-success text-white" href="{{ url_for('est_reportes.descargar_excel', est_entrega_id=entrega.id, est_clase_id=est_clase_id_sel) }}">
+            <span class="mdi mdi-file-excel"></span> Descargar Excel (.xlsx)
+        </a>
+        <a class="btn btn-sm btn-outline-info" href="{{ url_for('est_reportes.refrescar', est_entrega_id=entrega.id) }}">
+            <span class="mdi mdi-refresh"></span> Refrescar Consolidación
+        </a>
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+<div class="card mb-3 shadow-sm border-0">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h4 class="text-primary mb-1">
+                    <span class="mdi mdi-table-large"></span> Consolidación: {{ entrega.descripcion }} ({{ entrega.clave }})
+                </h4>
+                <p class="text-muted mb-0">
+                    Mostrando <strong>{{ envios_aprobados|length }}</strong> informes en estado <strong>APROBADO</strong> de <strong>{{ envios|length }}</strong> unidades obligadas.
+                </p>
+            </div>
+            <div class="col-md-5">
+                <form method="GET" action="{{ url_for('est_reportes.consolidado', est_entrega_id=entrega.id) }}" class="row g-2 justify-content-end">
+                    <div class="col-auto">
+                        <select name="est_clase_id" class="form-select" onchange="this.form.submit();">
+                            <option value="">Todas las Clases</option>
+                            {% for c in clases %}
+                                <option value="{{ c.id }}" {% if est_clase_id_sel == c.id %}selected{% endif %}>
+                                    {{ c.clave }} - {{ c.descripcion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Matriz de Consolidación Pivoteada -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 text-dark"><span class="mdi mdi-matrix"></span> Matriz de Variables Consolidadas</h5>
+        <span class="badge bg-success">{{ envios_aprobados|length }} Entidades Consolidadas</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 70vh; overflow-y: auto;">
+            <table class="table table-bordered table-striped table-hover align-middle mb-0 text-nowrap">
+                <thead class="table-primary sticky-top">
+                    <tr>
+                        <th class="align-middle">Unidad</th>
+                        <th class="align-middle">Autoridad Jurídica</th>
+                        <th class="align-middle">Clase</th>
+                        <th class="align-middle text-center">Estado</th>
+                        {% for var in variables %}
+                            <th class="text-center" title="{{ var.descripcion }}">
+                                {{ var.clave }}<br>
+                                <small class="fw-normal text-muted" style="font-size: 0.75rem;">
+                                    {% if var.unidad_medida %}{{ var.unidad_medida }}{% else %}{{ var.tipo_dato }}{% endif %}
+                                </small>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if envios_aprobados %}
+                        {% for e in envios_aprobados %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('est_entregas_envios.detail', est_entrega_envio_id=e.id) }}" class="fw-bold">
+                                        {{ e.est_unidad.clave }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if e.est_unidad.autoridad %}
+                                        <span class="badge bg-light text-dark border">{{ e.est_unidad.autoridad.clave }}</span>
+                                        <small>{{ e.est_unidad.autoridad.descripcion_corta }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ e.est_unidad.est_clase.clave if e.est_unidad.est_clase else '' }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">APROBADO</span>
+                                </td>
+                                {% for var in variables %}
+                                    {% set d = mapa_datos.get((e.id, var.id)) %}
+                                    <td class="text-center">
+                                        {% if d %}
+                                            {% if var.tipo_dato in ['INT', 'DECIMAL'] %}
+                                                <span class="fw-bold">{{ d.valor_numerico if d.valor_numerico is not none else '' }}</span>
+                                            {% elif var.tipo_dato == 'BOOLEAN' %}
+                                                <span class="badge {% if d.valor_booleano %}bg-success{% else %}bg-secondary{% endif %}">
+                                                    {{ 'SI' if d.valor_booleano else 'NO' }}
+                                                </span>
+                                            {% else %}
+                                                <span>{{ d.valor_texto or '' }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ 4 + variables|length }}" class="text-center py-4 text-muted">
+                                <span class="mdi mdi-alert-circle-outline fs-3"></span><br>
+                                Aún no existen informes en estado <strong>APROBADO</strong> para consolidar en este periodo o filtro.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+                {% if envios_aprobados %}
+                    <tfoot class="table-secondary fw-bold sticky-bottom">
+                        <tr>
+                            <td colspan="4" class="text-end text-uppercase">TOTALES CONSOLIDADOS:</td>
+                            {% for var in variables %}
+                                <td class="text-center text-primary">
+                                    {% if var.tipo_dato in ['INT', 'DECIMAL'] %}
+                                        {{ totales_por_variable.get(var.id, 0) }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

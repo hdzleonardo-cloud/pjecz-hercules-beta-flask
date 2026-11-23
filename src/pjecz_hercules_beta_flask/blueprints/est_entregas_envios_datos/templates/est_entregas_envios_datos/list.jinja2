@@ -1,0 +1,63 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/list.jinja2' as list %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST ENTREGAS ENVIOS') %}
+            {{ topbar.button('Envíos', url_for('est_entregas_envios.list_active'), 'mdi mdi-send') }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS ENVIOS DATOS') %}
+            {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_entregas_envios_datos.list_inactive')) }}{% endif %}
+            {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_entregas_envios_datos.list_active')) }}{% endif %}
+        {% endif %}
+        {% if current_user.can_insert('EST ENTREGAS ENVIOS DATOS') %}
+            {{ topbar.button_new('Nuevo Dato', url_for('est_entregas_envios_datos.new')) }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call list.card() %}
+        <table id="est_datos_datatable" class="table {% if estatus == 'B'%}table-dark{% endif %} display nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th>ID Dato</th>
+                    <th>ID Envío</th>
+                    <th>Variable</th>
+                    <th>Descripción</th>
+                    <th>Valor Registrado</th>
+                </tr>
+            </thead>
+        </table>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+        let configDT = constructorDataTable.config();
+        configDT['ajax']['url'] = "{{ url_for('est_entregas_envios_datos.datatable_json') }}";
+        configDT['ajax']['data'] = {{ filtros }};
+        configDT['columns'] = [
+            { data: 'detalle' },
+            { data: 'envio_id' },
+            { data: 'variable_clave' },
+            { data: 'variable_descripcion' },
+            { data: 'valor' }
+        ];
+        configDT['columnDefs'] = [
+            {
+                targets: 0,
+                data: null,
+                render: function(data, type, row, meta) {
+                    return '<a href="' + data.url + '">' + data.id + '</a>';
+                }
+            }
+        ];
+        $('#est_datos_datatable').DataTable(configDT);
+    </script>
+{% endblock %}

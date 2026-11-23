@@ -1,0 +1,61 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/list.jinja2' as list %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST UNIDADES') %}
+            {{ topbar.button('Unidades', url_for('est_unidades.list_active'), 'mdi mdi-office-building') }}
+        {% endif %}
+        {% if current_user.can_admin('EST UNIDADES USUARIOS') %}
+            {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_unidades_usuarios.list_inactive')) }}{% endif %}
+            {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_unidades_usuarios.list_active')) }}{% endif %}
+        {% endif %}
+        {% if current_user.can_insert('EST UNIDADES USUARIOS') %}
+            {{ topbar.button_new('Asignar Usuario', url_for('est_unidades_usuarios.new')) }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call list.card() %}
+        <table id="est_unidades_usuarios_datatable" class="table {% if estatus == 'B'%}table-dark{% endif %} display nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Unidad</th>
+                    <th>Usuario</th>
+                    <th>Nombre Completo</th>
+                </tr>
+            </thead>
+        </table>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+        let configDT = constructorDataTable.config();
+        configDT['ajax']['url'] = "{{ url_for('est_unidades_usuarios.datatable_json') }}";
+        configDT['ajax']['data'] = {{ filtros }};
+        configDT['columns'] = [
+            { data: 'detalle' },
+            { data: 'unidad_clave' },
+            { data: 'usuario_username' },
+            { data: 'usuario_nombre' }
+        ];
+        configDT['columnDefs'] = [
+            {
+                targets: 0,
+                data: null,
+                render: function(data, type, row, meta) {
+                    return '<a href="' + data.url + '">' + data.id + '</a>';
+                }
+            }
+        ];
+        $('#est_unidades_usuarios_datatable').DataTable(configDT);
+    </script>
+{% endblock %}

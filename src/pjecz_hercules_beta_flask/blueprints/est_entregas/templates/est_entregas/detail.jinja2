@@ -1,0 +1,104 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Periodo {{ est_entrega.clave }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Periodo ' + est_entrega.clave) %}
+        {{ topbar.button_previous('Entregas', url_for('est_entregas.list_active')) }}
+        {% if current_user.can_view('EST REPORTES') %}
+            {{ topbar.button('Ver Consolidado', url_for('est_reportes.consolidado', est_entrega_id=est_entrega.id), 'mdi mdi-table') }}
+        {% endif %}
+        {% if current_user.can_edit('EST ENTREGAS') %}
+            {% if est_entrega.estado != 'ABIERTO' %}
+                <a class="btn btn-sm btn-success text-white" href="{{ url_for('est_entregas.abrir', est_entrega_id=est_entrega.id) }}">
+                    <span class="mdi mdi-lock-open-check"></span> Abrir Periodo a Unidades
+                </a>
+            {% else %}
+                <a class="btn btn-sm btn-outline-warning" href="{{ url_for('est_entregas.cerrar', est_entrega_id=est_entrega.id) }}">
+                    <span class="mdi mdi-lock"></span> Cerrar Periodo
+                </a>
+            {% endif %}
+            {{ topbar.button_edit('Editar', url_for('est_entregas.edit', est_entrega_id=est_entrega.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS') %}
+            {% if est_entrega.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_entregas.delete', est_entrega_id=est_entrega.id)) }}{% endif %}
+            {% if est_entrega.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_entregas.recover', est_entrega_id=est_entrega.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=est_entrega.estatus) %}
+        {{ detail.label_value_big('Clave Periodo', est_entrega.clave) }}
+        {{ detail.label_value('Descripción', est_entrega.descripcion) }}
+        {{ detail.label_value('Fecha de Inicio', est_entrega.fecha_inicio.strftime('%Y-%m-%d')) }}
+        {{ detail.label_value('Fecha de Término', est_entrega.fecha_termino.strftime('%Y-%m-%d')) }}
+        {{ detail.label_value('Estado del Periodo', est_entrega.estado) }}
+        {{ detail.label_value('Informes Registrados', est_entrega.est_entregas_envios|length) }}
+    {% endcall %}
+
+    <!-- Tarjeta: Envíos e Informes de este periodo -->
+    {% if current_user.can_view('EST ENTREGAS ENVIOS') and est_entrega.estatus == 'A' %}
+        {% call detail.card('Informes de Estadística de las Entidades Jurídicas') %}
+            <table id="est_entregas_envios_datatable" class="table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>ID Envío</th>
+                        <th>Unidad</th>
+                        <th>Autoridad</th>
+                        <th>Estado Envío</th>
+                        <th>Fecha de Envío</th>
+                    </tr>
+                </thead>
+            </table>
+        {% endcall %}
+    {% endif %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+    </script>
+    {% if current_user.can_view('EST ENTREGAS ENVIOS') and est_entrega.estatus == 'A' %}
+        <script>
+            let configDTEnvios = constructorDataTable.config();
+            configDTEnvios['ajax']['url'] = "{{ url_for('est_entregas_envios.datatable_json') }}";
+            configDTEnvios['ajax']['data'] = { 'est_entrega_id': {{ est_entrega.id }}, 'estatus': 'A' };
+            configDTEnvios['columns'] = [
+                { data: 'detalle' },
+                { data: 'unidad_clave' },
+                { data: 'autoridad' },
+                { data: 'estado' },
+                { data: 'fecha_envio' }
+            ];
+            configDTEnvios['columnDefs'] = [
+                {
+                    targets: 0,
+                    data: null,
+                    render: function(data, type, row, meta) {
+                        return '<a href="' + data.url + '">' + data.id + '</a>';
+                    }
+                },
+                {
+                    targets: 3,
+                    data: null,
+                    render: function(data, type, row, meta) {
+                        if (data === 'APROBADO') return '<span class="badge bg-success">APROBADO</span>';
+                        if (data === 'EN_REVISION') return '<span class="badge bg-primary">EN REVISIÓN</span>';
+                        if (data === 'RECHAZADO') return '<span class="badge bg-danger">RECHAZADO</span>';
+                        return '<span class="badge bg-warning text-dark">PENDIENTE</span>';
+                    }
+                }
+            ];
+            $('#est_entregas_envios_datatable').DataTable(configDTEnvios);
+        </script>
+    {% endif %}
+    {% if current_user.can_admin('EST ENTREGAS') %}
+        {% if est_entrega.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar a ' + est_entrega.clave + '?') }}{% endif %}
+        {% if est_entrega.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar a ' + est_entrega.clave + '?') }}{% endif %}
+    {% endif %}
+{% endblock %}

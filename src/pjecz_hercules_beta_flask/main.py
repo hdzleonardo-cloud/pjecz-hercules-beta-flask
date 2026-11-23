@@ -38,6 +38,15 @@ from pjecz_hercules_beta_flask.blueprints.distritos.views import distritos
 from pjecz_hercules_beta_flask.blueprints.domicilios.views import domicilios
 from pjecz_hercules_beta_flask.blueprints.edictos.views import edictos
 from pjecz_hercules_beta_flask.blueprints.entradas_salidas.views import entradas_salidas
+from pjecz_hercules_beta_flask.blueprints.est_clases.views import est_clases
+from pjecz_hercules_beta_flask.blueprints.est_entregas.views import est_entregas
+from pjecz_hercules_beta_flask.blueprints.est_entregas_envios.views import est_entregas_envios
+from pjecz_hercules_beta_flask.blueprints.est_entregas_envios_datos.views import est_entregas_envios_datos
+from pjecz_hercules_beta_flask.blueprints.est_reportes.views import est_reportes
+from pjecz_hercules_beta_flask.blueprints.est_unidades.views import est_unidades
+from pjecz_hercules_beta_flask.blueprints.est_unidades_usuarios.views import est_unidades_usuarios
+from pjecz_hercules_beta_flask.blueprints.est_unidades_variables.views import est_unidades_variables
+from pjecz_hercules_beta_flask.blueprints.est_variables.views import est_variables
 from pjecz_hercules_beta_flask.blueprints.estados.views import estados
 from pjecz_hercules_beta_flask.blueprints.estrados.views import estrados
 from pjecz_hercules_beta_flask.blueprints.exh_areas.views import exh_areas
@@ -120,6 +129,15 @@ app.register_blueprint(distritos)
 app.register_blueprint(domicilios)
 app.register_blueprint(edictos)
 app.register_blueprint(entradas_salidas)
+app.register_blueprint(est_clases)
+app.register_blueprint(est_entregas)
+app.register_blueprint(est_entregas_envios)
+app.register_blueprint(est_entregas_envios_datos)
+app.register_blueprint(est_reportes)
+app.register_blueprint(est_unidades)
+app.register_blueprint(est_unidades_usuarios)
+app.register_blueprint(est_unidades_variables)
+app.register_blueprint(est_variables)
 app.register_blueprint(estados)
 app.register_blueprint(estrados)
 app.register_blueprint(exh_areas)

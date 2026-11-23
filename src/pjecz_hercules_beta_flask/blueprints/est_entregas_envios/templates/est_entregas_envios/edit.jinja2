@@ -1,0 +1,22 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/form.jinja2' as f with context %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Editar Envío #{{ envio.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {{ topbar.page('Editar Envío #' + envio.id|string) }}
+{% endblock %}
+
+{% block content %}
+    {% call f.card() %}
+        {% set form_kwargs = {'est_entrega_envio_id': envio.id} %}
+        {% call f.form_tag('est_entregas_envios.edit', fid='est_entrega_envio_form', **form_kwargs) %}
+            {% call f.form_group(form.est_entrega) %}{% endcall %}
+            {% call f.form_group(form.est_unidad) %}{% endcall %}
+            {% call f.form_group(form.estado) %}{% endcall %}
+            {% call f.form_group(form.comentarios_revision) %}{% endcall %}
+            {% call f.form_group(form.guardar) %}{% endcall %}
+        {% endcall %}
+    {% endcall %}
+{% endblock %}

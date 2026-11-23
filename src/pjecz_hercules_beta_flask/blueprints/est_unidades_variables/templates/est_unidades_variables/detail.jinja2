@@ -1,0 +1,36 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Variable en Unidad {{ est_unidad_variable.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Configuración ' + est_unidad_variable.id|string) %}
+        {{ topbar.button_previous('Unidad', url_for('est_unidades.detail', est_unidad_id=est_unidad_variable.est_unidad_id)) }}
+        {% if current_user.can_edit('EST UNIDADES VARIABLES') %}
+            {{ topbar.button_edit('Editar', url_for('est_unidades_variables.edit', est_unidad_variable_id=est_unidad_variable.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST UNIDADES VARIABLES') %}
+            {% if est_unidad_variable.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_unidades_variables.delete', est_unidad_variable_id=est_unidad_variable.id)) }}{% endif %}
+            {% if est_unidad_variable.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_unidades_variables.recover', est_unidad_variable_id=est_unidad_variable.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=est_unidad_variable.estatus) %}
+        {{ detail.label_value('ID', est_unidad_variable.id) }}
+        {{ detail.label_value('Unidad', est_unidad_variable.est_unidad.clave + ' - ' + est_unidad_variable.est_unidad.descripcion, url_for('est_unidades.detail', est_unidad_id=est_unidad_variable.est_unidad_id)) }}
+        {{ detail.label_value('Variable', est_unidad_variable.est_variable.clave + ' - ' + est_unidad_variable.est_variable.descripcion, url_for('est_variables.detail', est_variable_id=est_unidad_variable.est_variable_id)) }}
+        {{ detail.label_value('Orden en el Formulario', est_unidad_variable.orden) }}
+        {{ detail.label_value_boolean('Obligatoria para envío', est_unidad_variable.obligatoria) }}
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    {% if current_user.can_admin('EST UNIDADES VARIABLES') %}
+        {% if est_unidad_variable.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar configuración de variable?') }}{% endif %}
+        {% if est_unidad_variable.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar configuración de variable?') }}{% endif %}
+    {% endif %}
+{% endblock %}

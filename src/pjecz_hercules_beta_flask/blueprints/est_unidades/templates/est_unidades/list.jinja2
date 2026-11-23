@@ -1,0 +1,96 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/list.jinja2' as list %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST CLASES') %}
+            {{ topbar.button('Clases', url_for('est_clases.list_active'), 'mdi mdi-shape') }}
+        {% endif %}
+        {% if current_user.can_view('EST VARIABLES') %}
+            {{ topbar.button('Variables', url_for('est_variables.list_active'), 'mdi mdi-variable') }}
+        {% endif %}
+        {% if current_user.can_view('EST ENTREGAS') %}
+            {{ topbar.button('Entregas', url_for('est_entregas.list_active'), 'mdi mdi-calendar-check') }}
+        {% endif %}
+        {% if current_user.can_admin('EST UNIDADES') %}
+            {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_unidades.list_inactive')) }}{% endif %}
+            {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_unidades.list_active')) }}{% endif %}
+        {% endif %}
+        {% if current_user.can_insert('EST UNIDADES') %}
+            {{ topbar.button_new('Nueva Unidad', url_for('est_unidades.new')) }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call list.card() %}
+        <!-- Filtros Unidades -->
+        <div class="row">
+            <div class="col">
+                <form class="row g-1 mb-3" id="filtradorForm" onsubmit="filtrosEstUnidades.buscar(); return false;">
+                    <div class="col-3">
+                        <div class="form-floating">
+                            <input id="filtroEstUnidadClave" type="text" class="form-control" aria-label="Clave" style="text-transform: uppercase;">
+                            <label for="filtroEstUnidadClave">Clave</label>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="form-floating">
+                            <input id="filtroEstUnidadDescripcion" type="text" class="form-control" aria-label="Descripción">
+                            <label for="filtroEstUnidadDescripcion">Descripción</label>
+                        </div>
+                    </div>
+                    <div class="col-4 text-end">
+                        <button title="Buscar" class="btn btn-primary btn-lg" onclick="filtrosEstUnidades.buscar(); return false;" id="button-buscar"><span class="mdi mdi-magnify"></span></button>
+                        <button title="Limpiar" class="btn btn-warning btn-lg" type="reset" onclick="filtrosEstUnidades.limpiar();" id="button-limpiar"><span class="mdi mdi-broom"></span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- DataTable Unidades -->
+        <table id="est_unidades_datatable" class="table {% if estatus == 'B'%}table-dark{% endif %} display nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Clave</th>
+                    <th>Descripción</th>
+                    <th>Autoridad</th>
+                    <th>Clase</th>
+                </tr>
+            </thead>
+        </table>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script src="/static/js/datatables-filtros.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+        let configDTEstUnidades = constructorDataTable.config();
+        configDTEstUnidades['ajax']['url'] = "{{ url_for('est_unidades.datatable_json') }}";
+        configDTEstUnidades['ajax']['data'] = {{ filtros }};
+        configDTEstUnidades['columns'] = [
+            { data: 'detalle' },
+            { data: 'descripcion' },
+            { data: 'autoridad_clave' },
+            { data: 'clase_clave' }
+        ];
+        configDTEstUnidades['columnDefs'] = [
+            {
+                targets: 0,
+                data: null,
+                render: function(data, type, row, meta) {
+                    return '<a href="' + data.url + '">' + data.clave + '</a>';
+                }
+            }
+        ];
+        const tablaEstUnidades = $('#est_unidades_datatable').DataTable(configDTEstUnidades);
+        const filtrosEstUnidades = new Filtros(tablaEstUnidades, {
+            'clave': '#filtroEstUnidadClave',
+            'descripcion': '#filtroEstUnidadDescripcion'
+        });
+    </script>
+{% endblock %}

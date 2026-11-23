@@ -1,0 +1,38 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Dato Capturado #{{ dato.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Dato Capturado #' + dato.id|string) %}
+        {{ topbar.button_previous('Envío', url_for('est_entregas_envios.detail', est_entrega_envio_id=dato.est_entrega_envio_id)) }}
+        {% if current_user.can_edit('EST ENTREGAS ENVIOS DATOS') %}
+            {{ topbar.button_edit('Editar', url_for('est_entregas_envios_datos.edit', est_entrega_envio_dato_id=dato.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS ENVIOS DATOS') %}
+            {% if dato.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_entregas_envios_datos.delete', est_entrega_envio_dato_id=dato.id)) }}{% endif %}
+            {% if dato.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_entregas_envios_datos.recover', est_entrega_envio_dato_id=dato.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=dato.estatus) %}
+        {{ detail.label_value('ID Dato', dato.id) }}
+        {{ detail.label_value('Envío', '#' + dato.est_entrega_envio_id|string, url_for('est_entregas_envios.detail', est_entrega_envio_id=dato.est_entrega_envio_id)) }}
+        {{ detail.label_value('Variable', dato.est_variable.clave + ' - ' + dato.est_variable.descripcion, url_for('est_variables.detail', est_variable_id=dato.est_variable_id)) }}
+        {{ detail.label_value('Valor Numérico', dato.valor_numerico if dato.valor_numerico is not none else 'N/A') }}
+        {{ detail.label_value('Valor Texto', dato.valor_texto if dato.valor_texto is not none else 'N/A') }}
+        {{ detail.label_value_boolean('Valor Booleano', dato.valor_booleano if dato.valor_booleano is not none else false) }}
+        {{ detail.label_value('Metadatos Extra (JSON)', dato.metadatos_extra|tojson) }}
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    {% if current_user.can_admin('EST ENTREGAS ENVIOS DATOS') %}
+        {% if dato.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar dato #' + dato.id|string + '?') }}{% endif %}
+        {% if dato.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar dato #' + dato.id|string + '?') }}{% endif %}
+    {% endif %}
+{% endblock %}

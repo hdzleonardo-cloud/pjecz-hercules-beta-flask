@@ -1,0 +1,147 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Unidad {{ est_unidad.clave }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Unidad ' + est_unidad.clave) %}
+        {{ topbar.button_previous('Unidades', url_for('est_unidades.list_active')) }}
+        {% if current_user.can_edit('EST UNIDADES') %}
+            {{ topbar.button_edit('Editar', url_for('est_unidades.edit', est_unidad_id=est_unidad.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST UNIDADES') %}
+            {% if est_unidad.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_unidades.delete', est_unidad_id=est_unidad.id)) }}{% endif %}
+            {% if est_unidad.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_unidades.recover', est_unidad_id=est_unidad.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=est_unidad.estatus) %}
+        {{ detail.label_value_big('Clave', est_unidad.clave) }}
+        {{ detail.label_value('Descripción', est_unidad.descripcion) }}
+        {% if current_user.can_view('AUTORIDADES') and est_unidad.autoridad %}
+            {{ detail.label_value('Autoridad Jurídica', est_unidad.autoridad.clave + ' - ' + est_unidad.autoridad.descripcion_corta, url_for('autoridades.detail', autoridad_id=est_unidad.autoridad_id)) }}
+        {% else %}
+            {{ detail.label_value('Autoridad Jurídica', est_unidad.autoridad.clave if est_unidad.autoridad else '') }}
+        {% endif %}
+        {% if current_user.can_view('EST CLASES') and est_unidad.est_clase %}
+            {{ detail.label_value('Clase de Unidad', est_unidad.est_clase.clave + ' - ' + est_unidad.est_clase.descripcion, url_for('est_clases.detail', est_clase_id=est_unidad.est_clase_id)) }}
+        {% else %}
+            {{ detail.label_value('Clase de Unidad', est_unidad.est_clase.clave if est_unidad.est_clase else '') }}
+        {% endif %}
+    {% endcall %}
+
+    <!-- Tarjeta: Usuarios Asignados a la Unidad -->
+    {% if current_user.can_view('EST UNIDADES USUARIOS') and est_unidad.estatus == 'A' %}
+        {% call detail.card('Usuarios Asignados para Entrega') %}
+            <div class="mb-2 text-end">
+                {% if current_user.can_insert('EST UNIDADES USUARIOS') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('est_unidades_usuarios.new', est_unidad_id=est_unidad.id) }}">
+                        <span class="mdi mdi-account-plus"></span> Asignar Usuario
+                    </a>
+                {% endif %}
+            </div>
+            <table id="est_unidades_usuarios_datatable" class="table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Nombre Completo</th>
+                    </tr>
+                </thead>
+            </table>
+        {% endcall %}
+    {% endif %}
+
+    <!-- Tarjeta: Variables Configuradas -->
+    {% if current_user.can_view('EST UNIDADES VARIABLES') and est_unidad.estatus == 'A' %}
+        {% call detail.card('Variables Asignadas al Formulario') %}
+            <div class="mb-2 text-end">
+                {% if current_user.can_insert('EST UNIDADES VARIABLES') %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('est_unidades_variables.new', est_unidad_id=est_unidad.id) }}">
+                        <span class="mdi mdi-plus-box"></span> Configurar Variable
+                    </a>
+                {% endif %}
+            </div>
+            <table id="est_unidades_variables_datatable" class="table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Clave</th>
+                        <th>Descripción</th>
+                        <th>Tipo</th>
+                        <th>Obligatoria</th>
+                    </tr>
+                </thead>
+            </table>
+        {% endcall %}
+    {% endif %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script src="/static/js/datatables-filtros.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+    </script>
+    {% if current_user.can_view('EST UNIDADES USUARIOS') and est_unidad.estatus == 'A' %}
+        <script>
+            let configDTUsuarios = constructorDataTable.config();
+            configDTUsuarios['ajax']['url'] = "{{ url_for('est_unidades_usuarios.datatable_json') }}";
+            configDTUsuarios['ajax']['data'] = { 'est_unidad_id': {{ est_unidad.id }}, 'estatus': 'A' };
+            configDTUsuarios['columns'] = [
+                { data: 'detalle' },
+                { data: 'usuario_username' },
+                { data: 'usuario_nombre' }
+            ];
+            configDTUsuarios['columnDefs'] = [
+                {
+                    targets: 0,
+                    data: null,
+                    render: function(data, type, row, meta) {
+                        return '<a href="' + data.url + '">' + data.id + '</a>';
+                    }
+                }
+            ];
+            $('#est_unidades_usuarios_datatable').DataTable(configDTUsuarios);
+        </script>
+    {% endif %}
+    {% if current_user.can_view('EST UNIDADES VARIABLES') and est_unidad.estatus == 'A' %}
+        <script>
+            let configDTVars = constructorDataTable.config();
+            configDTVars['ajax']['url'] = "{{ url_for('est_unidades_variables.datatable_json') }}";
+            configDTVars['ajax']['data'] = { 'est_unidad_id': {{ est_unidad.id }}, 'estatus': 'A' };
+            configDTVars['columns'] = [
+                { data: 'orden' },
+                { data: 'detalle' },
+                { data: 'variable_descripcion' },
+                { data: 'tipo_dato' },
+                { data: 'obligatoria' }
+            ];
+            configDTVars['columnDefs'] = [
+                {
+                    targets: 1,
+                    data: null,
+                    render: function(data, type, row, meta) {
+                        return '<a href="' + data.url + '">' + row.variable_clave + '</a>';
+                    }
+                },
+                {
+                    targets: 4,
+                    data: null,
+                    render: function(data, type, row, meta) {
+                        return data ? '<span class="badge bg-danger">OBLIGATORIA</span>' : '<span class="badge bg-secondary">OPCIONAL</span>';
+                    }
+                }
+            ];
+            $('#est_unidades_variables_datatable').DataTable(configDTVars);
+        </script>
+    {% endif %}
+    {% if current_user.can_admin('EST UNIDADES') %}
+        {% if est_unidad.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar a ' + est_unidad.clave + '?') }}{% endif %}
+        {% if est_unidad.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar a ' + est_unidad.clave + '?') }}{% endif %}
+    {% endif %}
+{% endblock %}

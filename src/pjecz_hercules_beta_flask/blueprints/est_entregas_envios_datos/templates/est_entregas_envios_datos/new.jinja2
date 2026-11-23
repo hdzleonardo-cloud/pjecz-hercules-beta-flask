@@ -1,0 +1,23 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/form.jinja2' as f with context %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Nuevo Dato Capturado{% endblock %}
+
+{% block topbar_actions %}
+    {{ topbar.page('Nuevo Dato Capturado') }}
+{% endblock %}
+
+{% block content %}
+    {% call f.card() %}
+        {% call f.form_tag('est_entregas_envios_datos.new', fid='est_dato_form') %}
+            {% call f.form_group(form.est_entrega_envio) %}{% endcall %}
+            {% call f.form_group(form.est_variable) %}{% endcall %}
+            {% call f.form_group(form.valor_numerico) %}{% endcall %}
+            {% call f.form_group(form.valor_texto) %}{% endcall %}
+            {% call f.form_group(form.valor_booleano) %}{% endcall %}
+            {% call f.form_group(form.metadatos_extra) %}{% endcall %}
+            {% call f.form_group(form.guardar) %}{% endcall %}
+        {% endcall %}
+    {% endcall %}
+{% endblock %}

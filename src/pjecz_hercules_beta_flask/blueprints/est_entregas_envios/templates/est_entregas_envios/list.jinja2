@@ -1,0 +1,108 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/list.jinja2' as list %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST REPORTES') %}
+            {{ topbar.button('Reportes y Consolidado', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
+        {% endif %}
+        {% if current_user.can_view('EST ENTREGAS') %}
+            {{ topbar.button('Periodos', url_for('est_entregas.list_active'), 'mdi mdi-calendar-check') }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS ENVIOS') %}
+            {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_entregas_envios.list_inactive')) }}{% endif %}
+            {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_entregas_envios.list_active')) }}{% endif %}
+        {% endif %}
+        {% if current_user.can_insert('EST ENTREGAS ENVIOS') %}
+            {{ topbar.button_new('Nuevo Envío', url_for('est_entregas_envios.new')) }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call list.card() %}
+        <!-- Filtros Envíos -->
+        <div class="row">
+            <div class="col">
+                <form class="row g-1 mb-3" id="filtradorForm" onsubmit="filtrosEstEnvios.buscar(); return false;">
+                    <div class="col-4">
+                        <div class="form-floating">
+                            <select id="filtroEstEnvioEstado" class="form-select" aria-label="Estado">
+                                <option value="">TODOS</option>
+                                <option value="PENDIENTE">PENDIENTE</option>
+                                <option value="EN_REVISION">EN REVISIÓN</option>
+                                <option value="APROBADO">APROBADO</option>
+                                <option value="RECHAZADO">RECHAZADO</option>
+                            </select>
+                            <label for="filtroEstEnvioEstado">Estado del Envío</label>
+                        </div>
+                    </div>
+                    <div class="col-8 text-end">
+                        <button title="Buscar" class="btn btn-primary btn-lg" onclick="filtrosEstEnvios.buscar(); return false;" id="button-buscar"><span class="mdi mdi-magnify"></span></button>
+                        <button title="Limpiar" class="btn btn-warning btn-lg" type="reset" onclick="filtrosEstEnvios.limpiar();" id="button-limpiar"><span class="mdi mdi-broom"></span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- DataTable Envíos -->
+        <table id="est_entregas_envios_datatable" class="table {% if estatus == 'B'%}table-dark{% endif %} display nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th>ID Envío</th>
+                    <th>Periodo</th>
+                    <th>Unidad</th>
+                    <th>Descripción Unidad</th>
+                    <th>Autoridad</th>
+                    <th>Estado</th>
+                    <th>Fecha de Envío</th>
+                </tr>
+            </thead>
+        </table>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script src="/static/js/datatables-filtros.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+        let configDTEnvios = constructorDataTable.config();
+        configDTEnvios['ajax']['url'] = "{{ url_for('est_entregas_envios.datatable_json') }}";
+        configDTEnvios['ajax']['data'] = {{ filtros }};
+        configDTEnvios['columns'] = [
+            { data: 'detalle' },
+            { data: 'entrega_clave' },
+            { data: 'unidad_clave' },
+            { data: 'unidad_descripcion' },
+            { data: 'autoridad' },
+            { data: 'estado' },
+            { data: 'fecha_envio' }
+        ];
+        configDTEnvios['columnDefs'] = [
+            {
+                targets: 0,
+                data: null,
+                render: function(data, type, row, meta) {
+                    return '<a href="' + data.url + '">' + data.id + '</a>';
+                }
+            },
+            {
+                targets: 5,
+                data: null,
+                render: function(data, type, row, meta) {
+                    if (data === 'APROBADO') return '<span class="badge bg-success">APROBADO</span>';
+                    if (data === 'EN_REVISION') return '<span class="badge bg-primary">EN REVISIÓN</span>';
+                    if (data === 'RECHAZADO') return '<span class="badge bg-danger">RECHAZADO</span>';
+                    return '<span class="badge bg-warning text-dark">PENDIENTE</span>';
+                }
+            }
+        ];
+        const tablaEstEnvios = $('#est_entregas_envios_datatable').DataTable(configDTEnvios);
+        const filtrosEstEnvios = new Filtros(tablaEstEnvios, {
+            'estado': '#filtroEstEnvioEstado'
+        });
+    </script>
+{% endblock %}

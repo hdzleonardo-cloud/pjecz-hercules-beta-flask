@@ -1,0 +1,109 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST REPORTES') %}
+            {{ topbar.button('Tablero General STP', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info d-flex align-items-center gap-2">
+            <span class="mdi mdi-information-outline fs-4"></span>
+            <div>
+                <strong>Portal de Captura de Estadística Web</strong><br>
+                Aquí se presentan los formularios de entrega de estadística correspondientes a las entidades jurídicas asignadas a su usuario.
+                Complete la información requerida de cada variable y presione <strong>"Enviar"</strong> antes de la fecha límite.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card my-3 shadow-sm border-0">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><span class="mdi mdi-file-document-edit-outline"></span> Mis Formularios Pendientes y Entregas</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Periodo / Entrega</th>
+                        <th>Unidad Asignada</th>
+                        <th>Autoridad</th>
+                        <th>Fecha Límite</th>
+                        <th>Estado Actual</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if items %}
+                        {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.entrega.clave }}</strong><br>
+                                    <small class="text-muted">{{ item.entrega.descripcion }}</small>
+                                </td>
+                                <td>
+                                    <strong>{{ item.unidad.clave }}</strong><br>
+                                    <small class="text-muted">{{ item.unidad.descripcion }}</small>
+                                </td>
+                                <td>
+                                    {% if item.unidad.autoridad %}
+                                        <span class="badge bg-light text-dark border">{{ item.unidad.autoridad.clave }}</span>
+                                        <small>{{ item.unidad.autoridad.descripcion_corta }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="text-muted">{{ item.entrega.fecha_termino.strftime('%Y-%m-%d') }}</span>
+                                </td>
+                                <td>
+                                    {% if item.estado == 'APROBADO' %}
+                                        <span class="badge bg-success"><span class="mdi mdi-check-circle"></span> APROBADO</span>
+                                    {% elif item.estado == 'EN_REVISION' %}
+                                        <span class="badge bg-primary"><span class="mdi mdi-clock-outline"></span> EN REVISIÓN</span>
+                                    {% elif item.estado == 'RECHAZADO' %}
+                                        <span class="badge bg-danger"><span class="mdi mdi-alert-circle"></span> RECHAZADO CON OBSERVACIONES</span>
+                                    {% elif item.estado == 'PENDIENTE' %}
+                                        <span class="badge bg-warning text-dark"><span class="mdi mdi-pencil"></span> BORRADOR EN CAPTURA</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary"><span class="mdi mdi-clipboard-text-outline"></span> NO INICIADO</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if item.envio %}
+                                        <a href="{{ url_for('est_entregas_envios.captura', est_entrega_envio_id=item.envio.id) }}" class="btn btn-sm {% if item.estado in ['PENDIENTE', 'RECHAZADO'] %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                                            {% if item.estado in ['PENDIENTE', 'RECHAZADO'] %}
+                                                <span class="mdi mdi-square-edit-outline"></span> Llenar / Modificar
+                                            {% else %}
+                                                <span class="mdi mdi-eye"></span> Ver Formulario
+                                            {% endif %}
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('est_entregas_envios.iniciar', est_entrega_id=item.entrega.id, est_unidad_id=item.unidad.id) }}" class="btn btn-sm btn-success text-white">
+                                            <span class="mdi mdi-play"></span> Iniciar Captura
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <span class="mdi mdi-folder-outline fs-3"></span><br>
+                                No hay periodos de entrega abiertos asignados a sus entidades jurídicas en este momento.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

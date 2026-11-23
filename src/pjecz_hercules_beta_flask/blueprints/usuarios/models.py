@@ -80,6 +80,7 @@ class Usuario(database.Model, UserMixin, UniversalMixin):
     ofi_plantillas: Mapped[list["OfiPlantilla"]] = relationship(back_populates="usuario")
     tareas: Mapped[list["Tarea"]] = relationship(back_populates="usuario")
     usuarios_roles: Mapped[list["UsuarioRol"]] = relationship(back_populates="usuario")
+    est_unidades_usuarios: Mapped[list["EstUnidadUsuario"]] = relationship(back_populates="usuario")
     soportes_tickets: Mapped[list["SoporteTicket"]] = relationship(back_populates="usuario")
 
     # Propiedades

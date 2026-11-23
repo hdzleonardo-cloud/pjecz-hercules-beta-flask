@@ -1,0 +1,94 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Envío #{{ envio.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Informe Envío #' + envio.id|string) %}
+        {{ topbar.button_previous('Envíos', url_for('est_entregas_envios.list_active')) }}
+        <a class="btn btn-sm btn-primary text-white" href="{{ url_for('est_entregas_envios.captura', est_entrega_envio_id=envio.id) }}">
+            <span class="mdi mdi-form-select"></span> Ver / Capturar Formulario
+        </a>
+        {% if current_user.can_edit('EST ENTREGAS ENVIOS') %}
+            <a class="btn btn-sm btn-warning" href="{{ url_for('est_entregas_envios.revisar', est_entrega_envio_id=envio.id) }}">
+                <span class="mdi mdi-check-decagram"></span> Revisar / Dictaminar
+            </a>
+            {{ topbar.button_edit('Editar', url_for('est_entregas_envios.edit', est_entrega_envio_id=envio.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS ENVIOS') %}
+            {% if envio.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_entregas_envios.delete', est_entrega_envio_id=envio.id)) }}{% endif %}
+            {% if envio.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_entregas_envios.recover', est_entrega_envio_id=envio.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=envio.estatus) %}
+        {{ detail.label_value('ID Envío', envio.id) }}
+        {{ detail.label_value('Periodo / Entrega', envio.est_entrega.clave + ' - ' + envio.est_entrega.descripcion, url_for('est_entregas.detail', est_entrega_id=envio.est_entrega_id)) }}
+        {{ detail.label_value('Unidad de Estadística', envio.est_unidad.clave + ' - ' + envio.est_unidad.descripcion, url_for('est_unidades.detail', est_unidad_id=envio.est_unidad_id)) }}
+        {% if envio.est_unidad.autoridad %}
+            {{ detail.label_value('Entidad Jurídica', envio.est_unidad.autoridad.clave + ' : ' + envio.est_unidad.autoridad.descripcion_corta) }}
+        {% endif %}
+        {{ detail.label_value('Estado Actual', envio.estado) }}
+        {{ detail.label_value('Fecha de Envío', envio.fecha_envio.strftime('%Y-%m-%d %H:%M') if envio.fecha_envio else 'Aún no enviado') }}
+        {{ detail.label_value('Comentarios / Observaciones de Revisión', envio.comentarios_revision or 'Sin comentarios') }}
+    {% endcall %}
+
+    <!-- Tarjeta: Datos Reportados -->
+    {% call detail.card('Datos Capturados en este Informe') %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Variable</th>
+                        <th>Descripción</th>
+                        <th>Tipo</th>
+                        <th>Unidad de Medida</th>
+                        <th>Valor Capturado</th>
+                        <th>Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if envio.est_entregas_envios_datos %}
+                        {% for d in envio.est_entregas_envios_datos %}
+                            {% if d.estatus == 'A' %}
+                                <tr>
+                                    <td><strong>{{ d.est_variable.clave }}</strong></td>
+                                    <td>{{ d.est_variable.descripcion }}</td>
+                                    <td><span class="badge bg-secondary">{{ d.est_variable.tipo_dato }}</span></td>
+                                    <td>{{ d.est_variable.unidad_medida }}</td>
+                                    <td>
+                                        {% if d.valor_numerico is not none %}
+                                            <span class="fw-bold">{{ d.valor_numerico }}</span>
+                                        {% elif d.valor_booleano is not none %}
+                                            <span class="badge {% if d.valor_booleano %}bg-success{% else %}bg-danger{% endif %}">
+                                                {{ 'SI' if d.valor_booleano else 'NO' }}
+                                            </span>
+                                        {% else %}
+                                            {{ d.valor_texto or '' }}
+                                        {% endif %}
+                                    </td>
+                                    <td><small class="text-muted">{{ (d.metadatos_extra or {}).get('nota', '') }}</small></td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-3 text-muted">Aún no se han capturado datos para este envío.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    {% if current_user.can_admin('EST ENTREGAS ENVIOS') %}
+        {% if envio.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar envío #' + envio.id|string + '?') }}{% endif %}
+        {% if envio.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar envío #' + envio.id|string + '?') }}{% endif %}
+    {% endif %}
+{% endblock %}

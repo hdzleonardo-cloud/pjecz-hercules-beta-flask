@@ -1,0 +1,34 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/detail.jinja2' as detail %}
+{% import 'macros/modals.jinja2' as modals %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Clase {{ est_clase.clave }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Clase ' + est_clase.clave) %}
+        {{ topbar.button_previous('Clases', url_for('est_clases.list_active')) }}
+        {% if current_user.can_edit('EST CLASES') %}
+            {{ topbar.button_edit('Editar', url_for('est_clases.edit', est_clase_id=est_clase.id)) }}
+        {% endif %}
+        {% if current_user.can_admin('EST CLASES') %}
+            {% if est_clase.estatus == 'A' %}{{ topbar.button_delete('Eliminar', url_for('est_clases.delete', est_clase_id=est_clase.id)) }}{% endif %}
+            {% if est_clase.estatus == 'B' %}{{ topbar.button_recover('Recuperar', url_for('est_clases.recover', est_clase_id=est_clase.id)) }}{% endif %}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call detail.card(estatus=est_clase.estatus) %}
+        {{ detail.label_value_big('Clave', est_clase.clave) }}
+        {{ detail.label_value('Descripción', est_clase.descripcion) }}
+        {{ detail.label_value('Unidades pertenecientes', est_clase.est_unidades|length) }}
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    {% if current_user.can_admin('EST CLASES') %}
+        {% if est_clase.estatus == 'A' %}{{ modals.custom_javascript_delete('Eliminar', '¿Eliminar a ' + est_clase.clave + '?') }}{% endif %}
+        {% if est_clase.estatus == 'B' %}{{ modals.custom_javascript_recover('Recuperar', '¿Recuperar a ' + est_clase.clave + '?') }}{% endif %}
+    {% endif %}
+{% endblock %}

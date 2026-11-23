@@ -1,0 +1,21 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/form.jinja2' as f with context %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Configurar Variable en Unidad{% endblock %}
+
+{% block topbar_actions %}
+    {{ topbar.page('Configurar Variable en Unidad') }}
+{% endblock %}
+
+{% block content %}
+    {% call f.card() %}
+        {% call f.form_tag('est_unidades_variables.new', fid='est_unidad_variable_form') %}
+            {% call f.form_group(form.est_unidad) %}{% endcall %}
+            {% call f.form_group(form.est_variable) %}{% endcall %}
+            {% call f.form_group(form.orden) %}{% endcall %}
+            {% call f.form_group(form.obligatoria) %}{% endcall %}
+            {% call f.form_group(form.guardar) %}{% endcall %}
+        {% endcall %}
+    {% endcall %}
+{% endblock %}

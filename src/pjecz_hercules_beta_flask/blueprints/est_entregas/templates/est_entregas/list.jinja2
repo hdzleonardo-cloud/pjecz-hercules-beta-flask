@@ -1,0 +1,116 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/list.jinja2' as list %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons(titulo) %}
+        {% if current_user.can_view('EST REPORTES') %}
+            {{ topbar.button('Reportes y Consolidado', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
+        {% endif %}
+        {% if current_user.can_view('EST ENTREGAS ENVIOS') %}
+            {{ topbar.button('Envíos', url_for('est_entregas_envios.list_active'), 'mdi mdi-send') }}
+        {% endif %}
+        {% if current_user.can_admin('EST ENTREGAS') %}
+            {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_entregas.list_inactive')) }}{% endif %}
+            {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_entregas.list_active')) }}{% endif %}
+        {% endif %}
+        {% if current_user.can_insert('EST ENTREGAS') %}
+            {{ topbar.button_new('Nuevo Periodo', url_for('est_entregas.new')) }}
+        {% endif %}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+    {% call list.card() %}
+        <!-- Filtros Entregas -->
+        <div class="row">
+            <div class="col">
+                <form class="row g-1 mb-3" id="filtradorForm" onsubmit="filtrosEstEntregas.buscar(); return false;">
+                    <div class="col-3">
+                        <div class="form-floating">
+                            <input id="filtroEstEntregaClave" type="text" class="form-control" aria-label="Clave" style="text-transform: uppercase;">
+                            <label for="filtroEstEntregaClave">Clave (ej. 202611)</label>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-floating">
+                            <input id="filtroEstEntregaDescripcion" type="text" class="form-control" aria-label="Descripción">
+                            <label for="filtroEstEntregaDescripcion">Descripción</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <div class="form-floating">
+                            <select id="filtroEstEntregaEstado" class="form-select" aria-label="Estado">
+                                <option value="">TODOS</option>
+                                <option value="BORRADOR">BORRADOR</option>
+                                <option value="ABIERTO">ABIERTO</option>
+                                <option value="CERRADO">CERRADO</option>
+                            </select>
+                            <label for="filtroEstEntregaEstado">Estado</label>
+                        </div>
+                    </div>
+                    <div class="col-3 text-end">
+                        <button title="Buscar" class="btn btn-primary btn-lg" onclick="filtrosEstEntregas.buscar(); return false;" id="button-buscar"><span class="mdi mdi-magnify"></span></button>
+                        <button title="Limpiar" class="btn btn-warning btn-lg" type="reset" onclick="filtrosEstEntregas.limpiar();" id="button-limpiar"><span class="mdi mdi-broom"></span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- DataTable Entregas -->
+        <table id="est_entregas_datatable" class="table {% if estatus == 'B'%}table-dark{% endif %} display nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Clave Periodo</th>
+                    <th>Descripción</th>
+                    <th>Inicio</th>
+                    <th>Término</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+        </table>
+    {% endcall %}
+{% endblock %}
+
+{% block custom_javascript %}
+    <script src="/static/js/datatables-constructor.js"></script>
+    <script src="/static/js/datatables-filtros.js"></script>
+    <script>
+        const constructorDataTable = new ConfigDataTable('{{ csrf_token() }}');
+        let configDTEstEntregas = constructorDataTable.config();
+        configDTEstEntregas['ajax']['url'] = "{{ url_for('est_entregas.datatable_json') }}";
+        configDTEstEntregas['ajax']['data'] = {{ filtros }};
+        configDTEstEntregas['columns'] = [
+            { data: 'detalle' },
+            { data: 'descripcion' },
+            { data: 'fecha_inicio' },
+            { data: 'fecha_termino' },
+            { data: 'estado' }
+        ];
+        configDTEstEntregas['columnDefs'] = [
+            {
+                targets: 0,
+                data: null,
+                render: function(data, type, row, meta) {
+                    return '<a href="' + data.url + '">' + data.clave + '</a>';
+                }
+            },
+            {
+                targets: 4,
+                data: null,
+                render: function(data, type, row, meta) {
+                    if (data === 'ABIERTO') return '<span class="badge bg-success">ABIERTO</span>';
+                    if (data === 'BORRADOR') return '<span class="badge bg-warning text-dark">BORRADOR</span>';
+                    return '<span class="badge bg-secondary">CERRADO</span>';
+                }
+            }
+        ];
+        const tablaEstEntregas = $('#est_entregas_datatable').DataTable(configDTEstEntregas);
+        const filtrosEstEntregas = new Filtros(tablaEstEntregas, {
+            'clave': '#filtroEstEntregaClave',
+            'descripcion': '#filtroEstEntregaDescripcion',
+            'estado': '#filtroEstEntregaEstado'
+        });
+    </script>
+{% endblock %}

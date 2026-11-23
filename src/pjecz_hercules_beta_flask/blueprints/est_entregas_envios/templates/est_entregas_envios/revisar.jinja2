@@ -1,0 +1,37 @@
+{% extends 'layouts/app.jinja2' %}
+{% import 'macros/form.jinja2' as f with context %}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% block title %}Dictaminar Envío #{{ envio.id }}{% endblock %}
+
+{% block topbar_actions %}
+    {% call topbar.page_buttons('Revisión de Informe #' + envio.id|string) %}
+        {{ topbar.button_previous('Detalle Envío', url_for('est_entregas_envios.detail', est_entrega_envio_id=envio.id)) }}
+    {% endcall %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <strong>Datos de la Entidad y Periodo</strong>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Periodo:</strong> {{ envio.est_entrega.clave }} - {{ envio.est_entrega.descripcion }}</p>
+                <p class="mb-1"><strong>Unidad:</strong> {{ envio.est_unidad.clave }} - {{ envio.est_unidad.descripcion }}</p>
+                <p class="mb-1"><strong>Autoridad:</strong> {{ envio.est_unidad.autoridad.clave if envio.est_unidad.autoridad else 'N/A' }}</p>
+                <p class="mb-0"><strong>Fecha de Envío:</strong> {{ envio.fecha_envio.strftime('%Y-%m-%d %H:%M') if envio.fecha_envio else 'No enviado' }}</p>
+            </div>
+        </div>
+
+        {% call f.card('Resolución y Dictamen (STP)') %}
+            {% call f.form_tag('est_entregas_envios.revisar', fid='revisar_form', est_entrega_envio_id=envio.id) %}
+                {% call f.form_group(form.estado) %}{% endcall %}
+                {% call f.form_group(form.comentarios_revision) %}{% endcall %}
+                {% call f.form_group(form.guardar) %}{% endcall %}
+            {% endcall %}
+        {% endcall %}
+    </div>
+</div>
+{% endblock %}

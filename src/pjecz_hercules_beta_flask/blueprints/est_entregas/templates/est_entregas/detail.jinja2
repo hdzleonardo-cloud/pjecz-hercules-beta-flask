@@ -12,15 +12,6 @@
             {{ topbar.button('Ver Consolidado', url_for('est_reportes.consolidado', est_entrega_id=est_entrega.id), 'mdi mdi-table') }}
         {% endif %}
         {% if current_user.can_edit('EST ENTREGAS') %}
-            {% if est_entrega.estado != 'ABIERTO' %}
-                <a class="btn btn-sm btn-success text-white" href="{{ url_for('est_entregas.abrir', est_entrega_id=est_entrega.id) }}">
-                    <span class="mdi mdi-lock-open-check"></span> Abrir Periodo a Unidades
-                </a>
-            {% else %}
-                <a class="btn btn-sm btn-outline-warning" href="{{ url_for('est_entregas.cerrar', est_entrega_id=est_entrega.id) }}">
-                    <span class="mdi mdi-lock"></span> Cerrar Periodo
-                </a>
-            {% endif %}
             {{ topbar.button_edit('Editar', url_for('est_entregas.edit', est_entrega_id=est_entrega.id)) }}
         {% endif %}
         {% if current_user.can_admin('EST ENTREGAS') %}
@@ -37,6 +28,25 @@
         {{ detail.label_value('Fecha de Inicio', est_entrega.fecha_inicio.strftime('%Y-%m-%d')) }}
         {{ detail.label_value('Fecha de Término', est_entrega.fecha_termino.strftime('%Y-%m-%d')) }}
         {{ detail.label_value('Estado del Periodo', est_entrega.estado) }}
+         {# --- BOTÓN DE ACCIÓN: ABRIR O CERRAR PERIODO --- #}
+        {% if current_user.can_edit('EST ENTREGAS') %}
+        <div class="row my-2">
+            <div class="col-md-3 text-end">
+                Acción del Periodo
+            </div>
+            <div class="col-md-9">
+                {% if est_entrega.estado == 'ABIERTO' %}
+                    <a class="btn btn-sm btn-warning" href="{{ url_for('est_entregas.cerrar', est_entrega_id=est_entrega.id) }}" onclick="return confirm('¿Está seguro de cerrar este periodo? Las unidades ya no podrán enviar ni editar informes.');">
+                        <span class="mdi mdi-lock"></span> Cerrar Periodo
+                    </a>
+                {% else %}
+                    <a class="btn btn-sm btn-success text-white" href="{{ url_for('est_entregas.abrir', est_entrega_id=est_entrega.id) }}" onclick="return confirm('¿Está seguro de abrir este periodo a las unidades?');">
+                        <span class="mdi mdi-lock-open-check"></span> Abrir Periodo a Unidades
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
         {{ detail.label_value('Informes Registrados', est_entrega.est_entregas_envios|length) }}
     {% endcall %}
 

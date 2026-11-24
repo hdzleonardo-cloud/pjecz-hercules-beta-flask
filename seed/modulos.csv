@@ -1,0 +1,134 @@
+modulo_id,nombre,nombre_corto,icono,ruta,en_navegacion,en_plataforma_carina,en_plataforma_hercules,en_plataforma_hercules_beta,en_plataforma_web,en_portal_notarias,estatus
+1,ABOGADOS,Abogados Registradeishons,mdi:tie,/abogados,1,0,1,1,1,0,A
+2,AUDIENCIAS,Agenda de Audiencias,mdi:calendar-month,/audiencias,1,0,1,0,1,0,A
+3,AUTORIDADES,Autoridades,mdi:scale-balance,/autoridades,1,1,1,1,1,1,A
+4,BITACORAS,Bitácoras,mdi:calendar-clock,/bitacoras,1,1,1,1,1,1,A
+5,DISTRITOS,Distritos,mdi:map-marker,/distritos,0,1,1,1,1,1,A
+6,CID PROCEDIMIENTOS,SICGD Procedimientos,mdi:book-open-variant,/cid_procedimientos,1,0,1,0,1,0,A
+7,CID FORMATOS,SICGD Formatos,mdi:notebook,/cid_formatos,1,0,1,0,1,0,A
+8,CID REGISTROS,Registros,mdi:clipboard-text,/cid_registros,0,0,0,0,1,0,A
+9,EDICTOS,Edictos,mdi:file-check,/edictos,1,0,1,1,1,1,A
+10,ENTRADAS SALIDAS,Entradas-Salidas,mdi:calendar-clock,/entradas_salidas,0,1,1,1,1,1,A
+11,GLOSAS,Glosas,mdi:book,/glosas,1,0,1,1,1,0,A
+12,LISTAS DE ACUERDOS,Listas de Acuerdos,mdi:file-document,/listas_de_acuerdos,1,0,1,1,1,0,A
+13,LISTAS DE ACUERDOS ACUERDOS,Acuerdos,mdi:file-document,/listas_de_acuerdos/acuerdos,0,0,0,0,1,0,A
+14,MATERIAS,Materias,mdi:tag,/materias,0,1,1,1,1,0,A
+15,MATERIAS TIPOS JUICIOS,Tipos de Juicios,mdi:label,/materias_tipos_juicios,0,0,1,1,1,0,A
+16,MODULOS,Módulos,mdi:toy-brick,/modulos,0,1,1,1,1,1,A
+17,PERITOS,Peritos,mdi:clipboard-account,/peritos,1,0,1,0,1,0,A
+18,PERMISOS,Permisos,mdi:lock,/permisos,0,1,1,1,1,1,A
+19,REP GRAFICAS,Reportes Gráficas,mdi:puzzle,/rep_graficas,0,0,0,0,1,0,B
+20,REP REPORTES,Reportes Reportes,mdi:puzzle,/rep_reportes,0,0,0,0,1,0,B
+21,REP RESULTADOS,Reportes Resultados,mdi:puzzle,/rep_resultados,0,0,0,0,1,0,B
+22,ROLES,Roles,mdi:gamepad,/roles,0,1,1,1,1,1,A
+23,SENTENCIAS,V.P. de Sentencias,mdi:gavel,/sentencias,1,0,1,1,1,0,A
+24,TAREAS,Tareas,mdi:washing-machine,/tareas,0,1,1,1,1,1,A
+25,TRANSCRIPCIONES,Transcripciones,mdi:cassette,/transcripciones,0,0,0,0,1,0,B
+26,UBICACIONES EXPEDIENTES,Ubicaciones de Expedientes,mdi:file-find,/ubicaciones_expedientes,1,0,1,0,1,0,A
+27,USUARIOS,Usuarios,mdi:account-key,/usuarios,1,1,1,1,1,1,A
+28,USUARIOS ROLES,Usuarios-Roles,mdi:account-group,/usuarios_roles,0,1,1,1,1,1,A
+29,FUNCIONARIOS,Directorio,mdi:phone,/funcionarios,1,0,1,1,1,0,A
+30,AUTORIDADES FUNCIONARIOS,Autoridades Funcionarios,mdi:police-station,/autoridades_funcionarios,0,0,1,1,1,0,A
+31,VENTANILLAS,Ventanillas,mdi:window-open,/ventanillas,0,0,0,0,1,0,B
+32,TURNOS,Turnos,mdi:ticket,/turnos,0,0,0,0,1,0,B
+33,SOPORTES CATEGORIAS,Soportes Categorías,mdi:car-wrench,/soportes_categorias,0,0,1,0,1,0,A
+34,SOPORTES TICKETS,Tickets,mdi:tools,/soportes_tickets,1,0,1,0,1,0,A
+35,EPOCAS,Epocas,mdi:archive-clock,/epocas,0,0,0,0,1,0,A
+36,TESIS JURISPRUDENCIAS,Tesis y Jurisprudencias,mdi:notebook,/tesis_jurisprudencias,1,0,0,0,1,0,A
+37,IDENTIDADES GENEROS,Identidad de Género,mdi:human-non-binary,/identidades_generos,1,0,1,0,1,0,A
+38,MENSAJES,Mensajes,mdi:message-text,/mensajes,0,0,0,0,1,0,B
+39,NOT ESCRITURAS,Escrituras,mdi:home-city,/not_escrituras,1,0,0,0,1,0,B
+40,PERITOS TIPOS,Tipos de Peritos,mdi:fishbowl,/peritos_tipos,0,0,1,0,1,0,A
+41,DOMICILIOS,Domicilios,mdi:map-marker,/domicilios,0,0,1,1,1,0,A
+42,OFICINAS,Oficinas,mdi:store,/oficinas,1,0,1,1,1,0,A
+43,SOPORTES ADJUNTOS,Adjuntos,mdi:file-upload,/soportes_adjuntos,0,0,1,0,1,0,A
+44,FUNCIONARIOS OFICINAS,Funcionarios Oficinas,mdi:folder,/funcionarios_oficinas,0,0,1,1,1,0,A
+45,MATERIAS TIPOS JUZGADOS,Tipos de Juzgados,mdi:folder,/materias_tipos_juzgados,0,0,0,0,1,0,A
+46,REPSVM TIPOS SENTENCIAS,Tipos de Sentencias,mdi:folder,/repsvm_tipos_sentencias,0,0,0,0,1,0,B
+47,REPSVM DELITOS GENERICOS,Delitos Genéricos,mdi:folder,/repsvm_delitos_genericos,0,0,0,0,1,0,B
+48,REPSVM DELITOS ESPECIFICOS,Delitos Específicos,mdi:folder,/repsvm_delitos_especificos,0,0,0,0,1,0,B
+49,REPSVM AGRESORES,REPSVM,mdi:account-cancel,/repsvm_agresores,1,0,1,0,1,0,A
+50,INV CUSTODIAS,Inventarios Custodias,mdi:shield-account,/inv_custodias,1,0,1,0,1,0,A
+51,INV CATEGORIAS,Categorías,mdi:car-wrench,/inv_categorias,0,0,1,0,1,0,A
+52,INV COMPONENTES,Componentes,mdi:expansion-card,/inv_componentes,0,0,1,0,1,0,A
+53,INV EQUIPOS,Inventarios Equipos,mdi:desktop-classic,/inv_equipos,1,0,1,0,1,0,A
+54,INV EQUIPOS FOTOS,Equipos Fotos,mdi:image-multiple,/inv_equipos_fotos,0,0,1,0,1,0,A
+55,INV MARCAS,Marcas,mdi:bookmark-multiple,/inv_marcas,0,0,1,0,1,0,A
+56,INV MODELOS,Modelos,mdi:chart-bubble,/inv_modelos,0,0,1,0,1,0,A
+57,INV REDES,Redes,mdi:access-point-network,/inv_redes,0,0,1,0,1,0,A
+58,CENTROS TRABAJOS,Centros de Trabajo,mdi:home-group,/centros_trabajos,0,0,0,0,1,0,A
+59,REDAMS,REDAM,mdi:account-cash,/redams,1,0,1,0,1,0,A
+60,FIN VALES,Vales de Gasolina,mdi:gas-station,/fin_vales,1,0,1,0,1,0,A
+61,FIN VALES ADJUNTOS,Vales Adjuntos,mdi:attachment,/fin_vales_adjuntos,0,0,0,0,1,0,A
+62,ARC DOCUMENTOS,Expedientes,mdi:file-document-multiple,/arc_documentos,1,0,1,0,1,0,A
+63,ARC DOCUMENTOS BITACORAS,ARC DOCUMENTOS BITACORAS,mdi:folder,/arc_documentos_bitacoras,0,0,1,0,1,0,A
+64,ARC SOLICITUDES,Archivo Solicitudes,mdi:folder,/arc_solicitudes,0,0,1,0,1,0,A
+65,ARC REMESAS,Archivo Remesas,mdi:folder,/arc_remesas,0,0,1,0,1,0,A
+66,ARC ARCHIVOS,Archivo,mdi:archive,/arc_archivos,1,0,1,0,1,0,A
+67,SIGA SALAS,Salas,mdi:video-box,/siga_salas,0,0,0,0,1,0,B
+68,SIGA GRABACIONES,SIGA,mdi:file-video,/siga_grabaciones,1,0,0,0,1,0,B
+69,CIT DIAS INHABILES,Dias Inhabiles,mdi:folder,/cit_dias_inhabiles,0,0,0,0,1,0,A
+70,BOLETINES,Boletines,mdi:folder,/boletines,0,0,0,0,1,0,A
+71,ARC DOCUMENTOS TIPOS,Archivo Tipo de Documentos,mdi:folder,/arc_documentos_tipos,0,0,1,0,1,0,A
+72,ARC JUZGADOS EXTINTOS,Juzgados Extintos,mdi:folder,/arc_juzgados_extintos,0,0,1,0,1,0,A
+73,CID AREAS,SICGD Areas,mdi:office-building-marker,/cid_areas,1,0,1,0,1,0,A
+74,CID AREAS AUTORIDADES,Areas-Autoridades,mdi:folder,/cid_areas_autoridades,0,0,1,0,1,0,A
+75,ESTADISTICAS VARIABLES,Variables,mdi:connection,/est_variables,0,0,0,0,1,0,A
+76,ESTADISTICAS INFORMES,Estadisticas,mdi:file-table,/est_informes,1,0,0,0,1,0,B
+77,ESTADISTICAS INFORMES REGISTROS,Registros,mdi:numeric,/est_informes_registros,0,0,0,0,1,0,A
+78,USUARIOS SOLICITUDES,Usuarios Solicitudes,mdi:account-sync,/usuarios_solicitudes,0,0,0,0,1,0,B
+79,USUARIOS NOMINAS,Recibos de Nomina,mdi:account-cash,/usuarios_nominas,1,0,1,0,1,0,A
+80,EDICTOS ACUSES,Edictos Acuses,mdi:folder,/edictos_acuses,0,0,0,0,1,1,A
+81,USUARIOS DATOS,Documentos Personales,mdi:card-account-details,/usuarios_datos,1,0,0,0,1,0,A
+82,ESTADOS,Estados,mdi:folder,/estados,0,1,0,0,1,0,A
+83,MUNICIPIOS,Municipio,mdi:folder,/municipios,0,1,0,0,1,0,A
+84,EXH AREAS,Exhortos Áreas,mdi:office-building-marker,/exh_areas,0,1,1,0,0,0,A
+85,EXH EXHORTOS,Exhortos,mdi:email-fast,/exh_exhortos,1,1,1,0,0,0,A
+86,EXH EXHORTOS ARCHIVOS,Exhortos Archivos,mdi:folder,/exh_exhortos_archivos,0,1,1,0,0,0,A
+87,EXH EXHORTOS PARTES,Exhortos Partes,mdi:folder,/exh_exhortos_partes,0,1,1,0,0,0,A
+88,EXH EXTERNOS,Exhortos D. R.,mdi:home-map-marker,/exh_externos,0,1,1,0,0,0,A
+89,WEB RAMAS,Sitio Web,mdi:web,/web_ramas,1,0,1,0,0,0,B
+90,WEB PAGINAS,Sitio Web Páginas,mdi:folder,/web_paginas,0,0,1,0,0,0,B
+91,WEB ARCHIVOS,Sitio Web Archivos,mdi:folder,/web_archivos,0,0,1,0,0,0,B
+92,EXH EXHORTOS RESPUESTAS,Exhortos Respuestas,mdi:folder,/exh_exhortos_respuestas,0,1,1,0,0,0,A
+93,EXH EXHORTOS ACTUALIZACIONES,Exhortos Actualizaciones,mdi:folder,/exh_exhortos_actualizaciones,0,1,1,0,0,0,A
+94,EXH EXHORTOS PROMOCIONES,Exhortos Promociones,mdi:folder,/exh_exhortos_promociones,0,1,1,0,0,0,A
+95,EXH EXHORTOS PROMOCIONES PROMOVENTES,Exhortos Promociones Promoventes,mdi:folder,/exh_exhortos_promociones_promoventes,0,1,1,0,0,0,A
+96,EXH EXHORTOS PROMOCIONES ARCHIVOS,Exhortos Promociones Archivos,mdi:folder,/exh_exhortos_promociones_archivos,0,1,1,0,0,0,A
+97,BITACORAS APIS,Bitácoras APIs,mdi:folder,/bitacoras_apis,0,0,1,1,0,0,A
+98,EXH EXHORTOS RESPUESTAS ARCHIVOS,Exhortos Respuestas Archivos,mdi:folder,/exh_exhortos_respuestas_archivos,0,1,1,0,0,0,A
+99,EXH EXHORTOS RESPUESTAS VIDEOS,Exhortos Respuestas Videos,mdi:folder,/exh_exhortos_respuestas_videos,0,1,1,0,0,0,A
+100,EXH EXHORTOS PROMOVENTES,Exhortos Promoventes,mdi:folder,/exh_exhortos_promoventes,0,1,1,0,0,0,A
+101,EXH TIPOS DILIGENCIAS,Tipos de Diligencias,mdi:label,/exh_tipos_diligencias,0,1,1,0,0,0,A
+102,OFI DOCUMENTOS,Oficios,mdi:file-document-edit,/ofi_documentos,1,0,1,1,0,0,A
+103,OFI DOCUMENTOS ADJUNTOS,Oficios Adjuntos,mdi:folder,/ofi_documentos_adjuntos,0,0,1,1,0,0,A
+104,OFI DOCUMENTOS DESTINATARIOS,Oficios Destinatarios,mdi:folder,/ofi_documentos_destinatarios,0,0,1,1,0,0,A
+105,OFI PLANTILLAS,Oficios Plantillas,mdi:folder,/ofi_plantillas,0,0,1,1,0,0,A
+106,REQ REQUISICIONES,Requisiciones,mdi:paperclip,/req_requisiciones,1,0,1,0,0,0,A
+107,REQ CATEGORIAS,Requisiciones Categrías,mdi:folder,/req_categorias,0,0,1,0,0,0,A
+108,REQ CATALOGOS,Requisiciones Catálogos,mdi:shape,/req_catalogos,0,0,1,0,0,0,A
+109,REQ REQUISICIONES ADJUNTOS,Requisiciones Adjuntos,mdi:folder,/req_requisiciones_adjuntos,0,0,1,0,0,0,A
+110,VSP DIGITALIZACIONES,Digitalizaciones,mdi:scanner,/vsp_digitalizaciones,0,0,1,1,0,0,B
+111,DGT TIPOS,DGT Tipos,mdi mdi-label,/dgt_tipos,0,0,0,1,0,0,A
+112,DGT DEPOSITOS,DGT Depósitos,mdi:package,/dgt_depositos,0,0,1,1,0,0,A
+113,DGT RUTAS,DGT Rutas,mdi:source-branch,/dgt_rutas,0,0,1,1,0,0,A
+114,DGT ENTREGAS,DGT Entregas,mdi:import,/dgt_entregas,1,0,1,1,0,0,A
+115,DGT DIGITALIZACIONES,DGT Digitalizaciones,mdi:scanner,/dgt_digitalizaciones,1,0,1,1,0,0,A
+116,DGT ENTREGAS BITACORAS,DGT Entregas Bitácoras,mdi:calendar-clock,/dgt_entregas_bitacoras,0,0,1,1,0,0,A
+117,DGT DIGITALIZACIONES BITACORAS,DGT Digitalizaciones Bitácoras,mdi:calendar-clock,/dgt_digitalizaciones_bitacoras,0,0,1,1,0,0,A
+118,DGT PLATAFORMAS,DGT Plataformas,mdi:ship-wheel,/dgt_plataformas,1,0,1,1,0,0,A
+119,DGT PLATAFORMAS AUTORIDADES,DGT Plataformas Autoridades,mdi:scale-balance,/dgt_plataformas_autoridades,0,0,1,1,0,0,A
+120,DGT PLATAFORMAS ENDPOINTS,DGT Plataformas Endpoints,mdi:api,/dgt_plataformas_endpoints,0,0,1,1,0,0,A
+121,DGT PLATAFORMAS ENDPOINTS BITACORAS,DGT Plataformas Endpoints Bitácoras,mdi:calendar-clock,/dgt_plataformas_endpoints_bitacoras,0,0,0,1,0,0,A
+122,APP APLICACIONES,Aplicaciones,mdi:api,/app_aplicaciones,1,0,0,1,0,0,A
+123,APP APLICACIONES BITACORAS,Aplicaciones Bitácoras,mdi:calendar-clock,/app_aplicaciones_bitacoras,0,0,0,1,0,0,A
+124,APP APLICACIONES ROLES,Aplicaciones Roles,mdi:account-group,/app_aplicaciones_roles,0,0,0,1,0,0,A
+125,EST REPORTES,Estadística STP,mdi:chart-box,/est_reportes,1,0,0,1,0,0,A
+126,EST ENTREGAS ENVIOS,Mis Entregas Est.,mdi:file-document-edit-outline,/est_entregas_envios/mis_entregas,1,0,0,1,0,0,A
+127,EST ENTREGAS,Periodos Estadística,mdi:calendar-check,/est_entregas,1,0,0,1,0,0,A
+128,EST UNIDADES,Unidades Estadística,mdi:office-building,/est_unidades,1,0,0,1,0,0,A
+129,EST CLASES,Clases Estadística,mdi:shape,/est_clases,0,0,0,1,0,0,A
+130,EST VARIABLES,Variables Estadística,mdi:variable,/est_variables,0,0,0,1,0,0,A
+131,EST UNIDADES USUARIOS,Usuarios de Unidades,mdi:account-multiple,/est_unidades_usuarios,0,0,0,1,0,0,A
+132,EST UNIDADES VARIABLES,Variables por Unidad,mdi:format-list-checks,/est_unidades_variables,0,0,0,1,0,0,A
+133,EST ENTREGAS ENVIOS DATOS,Datos de Estadística,mdi:numeric,/est_entregas_envios_datos,0,0,0,1,0,0,A

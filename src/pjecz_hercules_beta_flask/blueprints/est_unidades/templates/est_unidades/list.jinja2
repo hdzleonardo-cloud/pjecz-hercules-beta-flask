@@ -1,20 +1,13 @@
 {% extends 'layouts/app.jinja2' %}
 {% import 'macros/list.jinja2' as list %}
 {% import 'macros/topbar.jinja2' as topbar %}
+{% import 'macros/est_submodulos.jinja2' as est_nav %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block topbar_actions %}
     {% call topbar.page_buttons(titulo) %}
-        {% if current_user.can_view('EST CLASES') %}
-            {{ topbar.button('Clases', url_for('est_clases.list_active'), 'mdi mdi-shape') }}
-        {% endif %}
-        {% if current_user.can_view('EST VARIABLES') %}
-            {{ topbar.button('Variables', url_for('est_variables.list_active'), 'mdi mdi-variable') }}
-        {% endif %}
-        {% if current_user.can_view('EST ENTREGAS') %}
-            {{ topbar.button('Entregas', url_for('est_entregas.list_active'), 'mdi mdi-calendar-check') }}
-        {% endif %}
+        {{ est_nav.est_submodulos_buttons(activo='unidades') }}
         {% if current_user.can_admin('EST UNIDADES') %}
             {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_unidades.list_inactive')) }}{% endif %}
             {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_unidades.list_active')) }}{% endif %}

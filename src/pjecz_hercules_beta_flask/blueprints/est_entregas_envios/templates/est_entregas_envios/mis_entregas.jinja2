@@ -1,13 +1,12 @@
 {% extends 'layouts/app.jinja2' %}
 {% import 'macros/topbar.jinja2' as topbar %}
+{% import 'macros/est_submodulos.jinja2' as est_nav %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block topbar_actions %}
     {% call topbar.page_buttons(titulo) %}
-        {% if current_user.can_view('EST REPORTES') %}
-            {{ topbar.button('Tablero General STP', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
-        {% endif %}
+        {{ est_nav.est_submodulos_buttons(activo='mis_entregas') }}
     {% endcall %}
 {% endblock %}
 
@@ -26,7 +25,7 @@
 </div>
 
 <div class="card my-3 shadow-sm border-0">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><span class="mdi mdi-file-document-edit-outline"></span> Mis Formularios Pendientes y Entregas</h5>
     </div>
     <div class="card-body p-0">

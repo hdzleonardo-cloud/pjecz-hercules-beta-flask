@@ -1,0 +1,52 @@
+{# Macro de navegación entre submódulos de Estadística #}
+{% import 'macros/topbar.jinja2' as topbar %}
+
+{% macro est_submodulos_buttons(activo='') %}
+    {% if current_user.can_view('EST REPORTES') %}
+        {% if activo == 'reportes' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_reportes.index') }}"><span class="mdi mdi-chart-box"></span> Tablero</a>
+        {% else %}
+            {{ topbar.button('Tablero', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.can_view('EST ENTREGAS ENVIOS') %}
+        {% if activo == 'mis_entregas' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas_envios.mis_entregas') }}"><span class="mdi mdi-file-document-edit-outline"></span> Mis Entregas</a>
+        {% else %}
+            {{ topbar.button('Mis Entregas', url_for('est_entregas_envios.mis_entregas'), 'mdi mdi-file-document-edit-outline') }}
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.can_view('EST ENTREGAS') %}
+        {% if activo == 'entregas' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas.list_active') }}"><span class="mdi mdi-calendar-check"></span> Periodos</a>
+        {% else %}
+            {{ topbar.button('Periodos', url_for('est_entregas.list_active'), 'mdi mdi-calendar-check') }}
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.can_view('EST UNIDADES') %}
+        {% if activo == 'unidades' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_unidades.list_active') }}"><span class="mdi mdi-office-building"></span> Unidades</a>
+        {% else %}
+            {{ topbar.button('Unidades', url_for('est_unidades.list_active'), 'mdi mdi-office-building') }}
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.can_view('EST VARIABLES') %}
+        {% if activo == 'variables' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_variables.list_active') }}"><span class="mdi mdi-variable"></span> Variables</a>
+        {% else %}
+            {{ topbar.button('Variables', url_for('est_variables.list_active'), 'mdi mdi-variable') }}
+        {% endif %}
+    {% endif %}
+
+    {% if current_user.can_view('EST CLASES') %}
+        {% if activo == 'clases' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_clases.list_active') }}"><span class="mdi mdi-shape"></span> Clases</a>
+        {% else %}
+            {{ topbar.button('Clases', url_for('est_clases.list_active'), 'mdi mdi-shape') }}
+        {% endif %}
+    {% endif %}
+{% endmacro %}

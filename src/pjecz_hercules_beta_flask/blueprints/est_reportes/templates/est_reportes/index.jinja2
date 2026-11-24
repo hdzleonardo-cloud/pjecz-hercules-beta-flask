@@ -1,16 +1,18 @@
 {% extends 'layouts/app.jinja2' %}
 {% import 'macros/topbar.jinja2' as topbar %}
+{% import 'macros/est_submodulos.jinja2' as est_nav %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block topbar_actions %}
     {% call topbar.page_buttons(titulo) %}
+        {{ est_nav.est_submodulos_buttons(activo='reportes') }}
         {% if entrega_sel %}
-            <a class="btn btn-sm btn-success text-white" href="{{ url_for('est_reportes.descargar_excel', est_entrega_id=entrega_sel.id) }}">
-                <span class="mdi mdi-file-excel"></span> Descargar Consolidado Excel
+            <a class="btn btn-sm btn-outline-success" href="{{ url_for('est_reportes.descargar_excel', est_entrega_id=entrega_sel.id) }}">
+                <span class="mdi mdi-file-excel"></span> Excel Consolidado
             </a>
-            <a class="btn btn-sm btn-primary" href="{{ url_for('est_reportes.consolidado', est_entrega_id=entrega_sel.id) }}">
-                <span class="mdi mdi-table-large"></span> Ver Matriz de Consolidación
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('est_reportes.consolidado', est_entrega_id=entrega_sel.id) }}">
+                <span class="mdi mdi-table-large"></span> Matriz
             </a>
         {% endif %}
     {% endcall %}

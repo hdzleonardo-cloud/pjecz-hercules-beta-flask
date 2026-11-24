@@ -13,10 +13,10 @@ from pjecz_hercules_beta_flask.blueprints.permisos.models import Permiso
 from pjecz_hercules_beta_flask.blueprints.roles.models import Rol
 
 MODULOS_EST = [
-    dict(nombre="EST REPORTES",              nombre_corto="Estadística STP",          icono="mdi mdi-chart-box",                  ruta="/est_reportes",                     en_navegacion=True),
-    dict(nombre="EST ENTREGAS ENVIOS",       nombre_corto="Mis Entregas Est.",         icono="mdi mdi-file-document-edit-outline", ruta="/est_entregas_envios/mis_entregas", en_navegacion=True),
-    dict(nombre="EST ENTREGAS",              nombre_corto="Periodos Estadística",      icono="mdi mdi-calendar-check",             ruta="/est_entregas",                     en_navegacion=True),
-    dict(nombre="EST UNIDADES",              nombre_corto="Unidades Estadística",      icono="mdi mdi-office-building",            ruta="/est_unidades",                     en_navegacion=True),
+    dict(nombre="EST REPORTES",              nombre_corto="Estadística",              icono="mdi mdi-chart-box",                  ruta="/est_reportes",                     en_navegacion=True),
+    dict(nombre="EST ENTREGAS ENVIOS",       nombre_corto="Mis Entregas Est.",         icono="mdi mdi-file-document-edit-outline", ruta="/est_entregas_envios/mis_entregas", en_navegacion=False),
+    dict(nombre="EST ENTREGAS",              nombre_corto="Periodos Estadística",      icono="mdi mdi-calendar-check",             ruta="/est_entregas",                     en_navegacion=False),
+    dict(nombre="EST UNIDADES",              nombre_corto="Unidades Estadística",      icono="mdi mdi-office-building",            ruta="/est_unidades",                     en_navegacion=False),
     dict(nombre="EST CLASES",                nombre_corto="Clases Estadística",        icono="mdi mdi-shape",                      ruta="/est_clases",                       en_navegacion=False),
     dict(nombre="EST VARIABLES",             nombre_corto="Variables Estadística",     icono="mdi mdi-variable",                   ruta="/est_variables",                    en_navegacion=False),
     dict(nombre="EST UNIDADES USUARIOS",     nombre_corto="Usuarios de Unidades",      icono="mdi mdi-account-multiple",           ruta="/est_unidades_usuarios",            en_navegacion=False),

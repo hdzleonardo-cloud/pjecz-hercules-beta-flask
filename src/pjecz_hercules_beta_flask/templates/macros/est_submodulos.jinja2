@@ -1,8 +1,9 @@
 {# Macro de navegación entre submódulos de Estadística #}
 {% import 'macros/topbar.jinja2' as topbar %}
 
-{% macro est_submodulos_buttons(activo='') %}
-    {% if current_user.can_view('EST REPORTES') %}
+{% macro est_submodulos_buttons(user=None, activo='') %}
+    {% set u = user or current_user %}
+    {% if u and u.can_view('EST REPORTES') %}
         {% if activo == 'reportes' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_reportes.index') }}"><span class="mdi mdi-chart-box"></span> Tablero</a>
         {% else %}
@@ -10,7 +11,7 @@
         {% endif %}
     {% endif %}
 
-    {% if current_user.can_view('EST ENTREGAS ENVIOS') %}
+    {% if u and u.can_view('EST ENTREGAS ENVIOS') %}
         {% if activo == 'mis_entregas' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas_envios.mis_entregas') }}"><span class="mdi mdi-file-document-edit-outline"></span> Mis Entregas</a>
         {% else %}
@@ -18,7 +19,7 @@
         {% endif %}
     {% endif %}
 
-    {% if current_user.can_view('EST ENTREGAS') %}
+    {% if u and u.can_view('EST ENTREGAS') %}
         {% if activo == 'entregas' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas.list_active') }}"><span class="mdi mdi-calendar-check"></span> Periodos</a>
         {% else %}
@@ -26,7 +27,7 @@
         {% endif %}
     {% endif %}
 
-    {% if current_user.can_view('EST UNIDADES') %}
+    {% if u and u.can_view('EST UNIDADES') %}
         {% if activo == 'unidades' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_unidades.list_active') }}"><span class="mdi mdi-office-building"></span> Unidades</a>
         {% else %}
@@ -34,7 +35,7 @@
         {% endif %}
     {% endif %}
 
-    {% if current_user.can_view('EST VARIABLES') %}
+    {% if u and u.can_view('EST VARIABLES') %}
         {% if activo == 'variables' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_variables.list_active') }}"><span class="mdi mdi-variable"></span> Variables</a>
         {% else %}
@@ -42,7 +43,7 @@
         {% endif %}
     {% endif %}
 
-    {% if current_user.can_view('EST CLASES') %}
+    {% if u and u.can_view('EST CLASES') %}
         {% if activo == 'clases' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_clases.list_active') }}"><span class="mdi mdi-shape"></span> Clases</a>
         {% else %}

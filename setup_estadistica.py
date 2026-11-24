@@ -43,26 +43,33 @@ with app.app_context():
 
     print()
     print("=" * 50)
-    print("PASO 2: Insertando módulos de Estadística...")
+    print("PASO 2: Configurando módulos de Estadística en la BD...")
     print("=" * 50)
     for m in MODULOS_EST:
-        existe = Modulo.query.filter_by(nombre=m["nombre"]).first()
-        if existe:
-            print(f"  ~ Ya existe: {m['nombre']}")
-            continue
-        Modulo(
-            nombre=m["nombre"],
-            nombre_corto=m["nombre_corto"],
-            icono=m["icono"],
-            ruta=m["ruta"],
-            en_navegacion=m["en_navegacion"],
-            en_plataforma_carina=False,
-            en_plataforma_hercules=False,
-            en_plataforma_hercules_beta=True,
-            en_plataforma_web=False,
-            en_portal_notarias=False,
-        ).save()
-        print(f"  + Insertado: {m['nombre']}")
+        mod = Modulo.query.filter_by(nombre=m["nombre"]).first()
+        if mod:
+            # Actualizar visibilidad y datos
+            mod.en_navegacion = m["en_navegacion"]
+            mod.nombre_corto = m["nombre_corto"]
+            mod.icono = m["icono"]
+            mod.ruta = m["ruta"]
+            mod.en_plataforma_hercules_beta = True
+            mod.save()
+            print(f"  ~ Actualizado: {m['nombre']} (en_navegacion={m['en_navegacion']})")
+        else:
+            Modulo(
+                nombre=m["nombre"],
+                nombre_corto=m["nombre_corto"],
+                icono=m["icono"],
+                ruta=m["ruta"],
+                en_navegacion=m["en_navegacion"],
+                en_plataforma_carina=False,
+                en_plataforma_hercules=False,
+                en_plataforma_hercules_beta=True,
+                en_plataforma_web=False,
+                en_portal_notarias=False,
+            ).save()
+            print(f"  + Insertado: {m['nombre']} (en_navegacion={m['en_navegacion']})")
 
     print()
     print("=" * 50)

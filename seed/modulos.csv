@@ -1,5 +1,5 @@
 modulo_id,nombre,nombre_corto,icono,ruta,en_navegacion,en_plataforma_carina,en_plataforma_hercules,en_plataforma_hercules_beta,en_plataforma_web,en_portal_notarias,estatus
-1,ABOGADOS,Abogados Registradeishons,mdi:tie,/abogados,1,0,1,1,1,0,A
+1,ABOGADOS,Abogados Registrados,mdi:tie,/abogados,1,0,1,1,1,0,A
 2,AUDIENCIAS,Agenda de Audiencias,mdi:calendar-month,/audiencias,1,0,1,0,1,0,A
 3,AUTORIDADES,Autoridades,mdi:scale-balance,/autoridades,1,1,1,1,1,1,A
 4,BITACORAS,Bitácoras,mdi:calendar-clock,/bitacoras,1,1,1,1,1,1,A

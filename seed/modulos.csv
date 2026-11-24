@@ -125,8 +125,8 @@ modulo_id,nombre,nombre_corto,icono,ruta,en_navegacion,en_plataforma_carina,en_p
 124,APP APLICACIONES ROLES,Aplicaciones Roles,mdi:account-group,/app_aplicaciones_roles,0,0,0,1,0,0,A
 125,EST REPORTES,Estadística,mdi:chart-box,/est_reportes,1,0,0,1,0,0,A
 126,EST ENTREGAS ENVIOS,Mis Entregas Est.,mdi:file-document-edit-outline,/est_entregas_envios/mis_entregas,0,0,0,1,0,0,A
-127,EST ENTREGAS,Periodos Estadística,mdi:calendar-check,/est_entregas,1,0,0,1,0,0,A
-128,EST UNIDADES,Unidades Estadística,mdi:office-building,/est_unidades,1,0,0,1,0,0,A
+127,EST ENTREGAS,Periodos Estadística,mdi:calendar-check,/est_entregas,1,0,0,1,0,0,B
+128,EST UNIDADES,Unidades Estadística,mdi:office-building,/est_unidades,1,0,0,1,0,0,B
 129,EST CLASES,Clases Estadística,mdi:shape,/est_clases,0,0,0,1,0,0,A
 130,EST VARIABLES,Variables Estadística,mdi:variable,/est_variables,0,0,0,1,0,0,A
 131,EST UNIDADES USUARIOS,Usuarios de Unidades,mdi:account-multiple,/est_unidades_usuarios,0,0,0,1,0,0,A

@@ -3,7 +3,8 @@
 
 {% macro est_submodulos_buttons(user=None, activo='') %}
     {% set u = user or current_user %}
-    {% if u and u.can_view('EST REPORTES') %}
+    {% set puede_administrar = u and (u.can_admin('EST REPORTES') or 'ADMINISTRADOR' in u.get_roles() or 'ESTADISTICA' in u.get_roles()) %}
+    {% if puede_administrar and u.can_view('EST REPORTES') %}
         {% if activo == 'reportes' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_reportes.index') }}"><span class="mdi mdi-chart-box"></span> Tablero</a>
         {% else %}
@@ -17,9 +18,24 @@
         {% else %}
             {{ topbar.button('Mis Entregas', url_for('est_entregas_envios.mis_entregas'), 'mdi mdi-file-document-edit-outline') }}
         {% endif %}
+        {% if puede_administrar %}
+            {% if activo == 'envios' %}
+                <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas_envios.list_active') }}"><span class="mdi mdi-send"></span> Envíos</a>
+            {% else %}
+                {{ topbar.button('Envíos', url_for('est_entregas_envios.list_active'), 'mdi mdi-send') }}
+            {% endif %}
+        {% endif %}
     {% endif %}
 
-    {% if u and u.can_view('EST ENTREGAS') %}
+    {% if puede_administrar and u.can_view('EST ENTREGAS ENVIOS DATOS') %}
+        {% if activo == 'datos' %}
+            <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas_envios_datos.list_active') }}"><span class="mdi mdi-table-edit"></span> Datos</a>
+        {% else %}
+            {{ topbar.button('Datos', url_for('est_entregas_envios_datos.list_active'), 'mdi mdi-table-edit') }}
+        {% endif %}
+    {% endif %}
+
+    {% if puede_administrar and u.can_view('EST ENTREGAS') %}
         {% if activo == 'entregas' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_entregas.list_active') }}"><span class="mdi mdi-calendar-check"></span> Periodos</a>
         {% else %}
@@ -27,7 +43,7 @@
         {% endif %}
     {% endif %}
 
-    {% if u and u.can_view('EST UNIDADES') %}
+    {% if puede_administrar and u.can_view('EST UNIDADES') %}
         {% if activo == 'unidades' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_unidades.list_active') }}"><span class="mdi mdi-office-building"></span> Unidades</a>
         {% else %}
@@ -35,7 +51,7 @@
         {% endif %}
     {% endif %}
 
-    {% if u and u.can_view('EST VARIABLES') %}
+    {% if puede_administrar and u.can_view('EST VARIABLES') %}
         {% if activo == 'variables' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_variables.list_active') }}"><span class="mdi mdi-variable"></span> Variables</a>
         {% else %}
@@ -43,7 +59,7 @@
         {% endif %}
     {% endif %}
 
-    {% if u and u.can_view('EST CLASES') %}
+    {% if puede_administrar and u.can_view('EST CLASES') %}
         {% if activo == 'clases' %}
             <a class="btn btn-sm btn-primary" href="{{ url_for('est_clases.list_active') }}"><span class="mdi mdi-shape"></span> Clases</a>
         {% else %}

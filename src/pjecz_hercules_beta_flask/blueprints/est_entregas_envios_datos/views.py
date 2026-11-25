@@ -4,7 +4,7 @@ EstEntregasEnviosDatos, vistas
 
 import json
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from pjecz_hercules_beta_flask.blueprints.bitacoras.models import Bitacora
@@ -23,11 +23,22 @@ MODULO = "EST ENTREGAS ENVIOS DATOS"
 est_entregas_envios_datos = Blueprint("est_entregas_envios_datos", __name__, template_folder="templates")
 
 
+def puede_revisar_datos():
+    """Indica si el usuario puede revisar los datos consolidados."""
+    return (
+        current_user.can_admin(MODULO)
+        or "ADMINISTRADOR" in current_user.get_roles()
+        or "ESTADISTICA" in current_user.get_roles()
+    )
+
+
 @est_entregas_envios_datos.before_request
 @login_required
 @permission_required(MODULO, Permiso.VER)
 def before_request():
     """Permiso por defecto"""
+    if not puede_revisar_datos():
+        abort(403)
 
 
 @est_entregas_envios_datos.route("/est_entregas_envios_datos/datatable_json", methods=["GET", "POST"])

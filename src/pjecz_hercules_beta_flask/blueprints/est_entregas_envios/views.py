@@ -32,6 +32,15 @@ MODULO = "EST ENTREGAS ENVIOS"
 est_entregas_envios = Blueprint("est_entregas_envios", __name__, template_folder="templates")
 
 
+def puede_revisar_todos():
+    """Indica si el usuario puede administrar o revisar todos los envíos."""
+    return (
+        current_user.can_admin(MODULO)
+        or "ADMINISTRADOR" in current_user.get_roles()
+        or "ESTADISTICA" in current_user.get_roles()
+    )
+
+
 @est_entregas_envios.before_request
 @login_required
 def before_request():
@@ -54,6 +63,13 @@ def datatable_json():
     """DataTable JSON para listado de Envíos de Estadística"""
     draw, start, rows_per_page = get_datatable_parameters()
     consulta = EstEntregaEnvio.query
+    if not puede_revisar_todos():
+        asignaciones = EstUnidadUsuario.query.filter_by(usuario_id=current_user.id, estatus="A").all()
+        unidades_ids = [asignacion.est_unidad_id for asignacion in asignaciones]
+        if unidades_ids:
+            consulta = consulta.filter(EstEntregaEnvio.est_unidad_id.in_(unidades_ids))
+        else:
+            consulta = consulta.filter(EstEntregaEnvio.id == -1)
     if "estatus" in request.form:
         consulta = consulta.filter(EstEntregaEnvio.estatus == request.form["estatus"])
     else:
@@ -97,6 +113,8 @@ def datatable_json():
 @est_entregas_envios.route("/est_entregas_envios")
 def list_active():
     """Listado general de Envíos activos (administración STP)"""
+    if not puede_revisar_todos():
+        abort(403)
     return render_template(
         "est_entregas_envios/list.jinja2",
         filtros=json.dumps({"estatus": "A"}),
@@ -165,7 +183,7 @@ def iniciar(est_entrega_id, est_unidad_id):
     """Iniciar o abrir formulario de entrega para una unidad"""
     # Validar que el usuario tenga asignada la unidad o sea administrador
     asignado = EstUnidadUsuario.query.filter_by(est_unidad_id=est_unidad_id, usuario_id=current_user.id, estatus="A").first()
-    if not asignado and not current_user.can_view(MODULO):
+    if not asignado and not puede_revisar_todos():
         abort(403)
 
     entrega = EstEntrega.query.get_or_404(est_entrega_id)
@@ -197,7 +215,7 @@ def captura(est_entrega_envio_id):
 
     # Validar permisos
     asignado = EstUnidadUsuario.query.filter_by(est_unidad_id=envio.est_unidad_id, usuario_id=current_user.id, estatus="A").first()
-    if not asignado and not current_user.can_view(MODULO):
+    if not asignado and not puede_revisar_todos():
         abort(403)
 
     # Obtener variables configuradas para esta unidad
@@ -304,6 +322,13 @@ def captura(est_entrega_envio_id):
 def detail(est_entrega_envio_id):
     """Detalle de un Envío de Estadística"""
     envio = EstEntregaEnvio.query.get_or_404(est_entrega_envio_id)
+    asignado = EstUnidadUsuario.query.filter_by(
+        est_unidad_id=envio.est_unidad_id,
+        usuario_id=current_user.id,
+        estatus="A",
+    ).first()
+    if not asignado and not puede_revisar_todos():
+        abort(403)
     return render_template("est_entregas_envios/detail.jinja2", envio=envio)
 
 

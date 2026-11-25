@@ -7,7 +7,11 @@
 
 {% block topbar_actions %}
     {% call topbar.page_buttons('Informe Envío #' + envio.id|string) %}
-        {{ topbar.button_previous('Envíos', url_for('est_entregas_envios.list_active')) }}
+        {% if current_user.can_admin('EST ENTREGAS ENVIOS') or 'ADMINISTRADOR' in current_user.get_roles() or 'ESTADISTICA' in current_user.get_roles() %}
+            {{ topbar.button_previous('Envíos', url_for('est_entregas_envios.list_active')) }}
+        {% else %}
+            {{ topbar.button_previous('Mis Entregas', url_for('est_entregas_envios.mis_entregas')) }}
+        {% endif %}
         <a class="btn btn-sm btn-primary text-white" href="{{ url_for('est_entregas_envios.captura', est_entrega_envio_id=envio.id) }}">
             <span class="mdi mdi-form-select"></span> Ver / Capturar Formulario
         </a>

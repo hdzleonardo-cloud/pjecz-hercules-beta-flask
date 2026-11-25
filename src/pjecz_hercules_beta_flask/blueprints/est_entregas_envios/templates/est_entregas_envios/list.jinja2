@@ -1,17 +1,13 @@
 {% extends 'layouts/app.jinja2' %}
 {% import 'macros/list.jinja2' as list %}
 {% import 'macros/topbar.jinja2' as topbar %}
+{% import 'macros/est_submodulos.jinja2' as est_nav with context %}
 
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block topbar_actions %}
     {% call topbar.page_buttons(titulo) %}
-        {% if current_user.can_view('EST REPORTES') %}
-            {{ topbar.button('Reportes y Consolidado', url_for('est_reportes.index'), 'mdi mdi-chart-box') }}
-        {% endif %}
-        {% if current_user.can_view('EST ENTREGAS') %}
-            {{ topbar.button('Periodos', url_for('est_entregas.list_active'), 'mdi mdi-calendar-check') }}
-        {% endif %}
+        {{ est_nav.est_submodulos_buttons(activo='envios') }}
         {% if current_user.can_admin('EST ENTREGAS ENVIOS') %}
             {% if estatus == 'A' %}{{ topbar.button_list_inactive('Inactivos', url_for('est_entregas_envios.list_inactive')) }}{% endif %}
             {% if estatus == 'B' %}{{ topbar.button_list_active('Activos', url_for('est_entregas_envios.list_active')) }}{% endif %}

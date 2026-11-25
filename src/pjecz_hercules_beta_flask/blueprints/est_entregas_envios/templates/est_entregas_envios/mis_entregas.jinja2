@@ -7,6 +7,9 @@
 {% block topbar_actions %}
     {% call topbar.page_buttons(titulo) %}
         {{ est_nav.est_submodulos_buttons(activo='mis_entregas') }}
+        {% if current_user.can_view('EST REPORTES') %}
+            {{ topbar.button_previous('Reportes y Consolidación de Estadística', url_for('est_reportes.index')) }}
+        {% endif %}
     {% endcall %}
 {% endblock %}
 

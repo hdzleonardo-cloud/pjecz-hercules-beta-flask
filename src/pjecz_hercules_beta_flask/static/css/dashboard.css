@@ -107,6 +107,27 @@ body {
     font-size: 1rem;
 }
 
+/* Organizar las acciones sin modificar la posicion del titulo */
+.page-topbar-actions {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.page-topbar-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    justify-content: flex-end;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.page-topbar-button-group > .btn {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
 .navbar .navbar-toggler {
     top: 0.25rem;
     right: 1rem;

@@ -31,8 +31,10 @@
 {% block content %}
     {% call detail.card(estatus=envio.estatus) %}
         {{ detail.label_value('ID Envío', envio.id) }}
-        {{ detail.label_value('Periodo / Entrega', envio.est_entrega.clave + ' - ' + envio.est_entrega.descripcion, url_for('est_entregas.detail', est_entrega_id=envio.est_entrega_id)) }}
-        {{ detail.label_value('Unidad de Estadística', envio.est_unidad.clave + ' - ' + envio.est_unidad.descripcion, url_for('est_unidades.detail', est_unidad_id=envio.est_unidad_id)) }}
+        {{ detail.label_value('Periodo / Entrega', envio.est_entrega.clave, url_for('est_entregas.detail', est_entrega_id=envio.est_entrega_id)) }}
+        {{ detail.label_value('Descripción del Periodo', envio.est_entrega.descripcion) }}
+        {{ detail.label_value('Clave de Unidad de Estadística', envio.est_unidad.clave, url_for('est_unidades.detail', est_unidad_id=envio.est_unidad_id)) }}
+        {{ detail.label_value('Descripción de la Unidad', envio.est_unidad.descripcion) }}
         {% if envio.est_unidad.autoridad %}
             {{ detail.label_value('Entidad Jurídica', envio.est_unidad.autoridad.clave + ' : ' + envio.est_unidad.autoridad.descripcion_corta) }}
         {% endif %}

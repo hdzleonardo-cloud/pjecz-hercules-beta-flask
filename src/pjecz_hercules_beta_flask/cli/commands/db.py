@@ -798,7 +798,70 @@ def alimentar_dgt_rutas():
             ).save()
             contador += 1
     console.print(f"[green]{contador} DGT Rutas alimentadas.")
+def alimentar_estadistica_mercantil():
+    """Alimentar el Catálogo Mercantil de Estadística desde seed/catalogo_mercantil.xlsx"""
+    import re
+    from pathlib import Path
+    import openpyxl
+    from pjecz_hercules_beta_flask.blueprints.autoridades.models import Autoridad
+    from pjecz_hercules_beta_flask.blueprints.est_clases.models import EstClase
+    from pjecz_hercules_beta_flask.blueprints.est_unidades.models import EstUnidad
+    from pjecz_hercules_beta_flask.blueprints.est_variables.models import EstVariable
+    from pjecz_hercules_beta_flask.blueprints.est_unidades_variables.models import EstUnidadVariable
 
+    console = Console()
+    # Buscar el archivo ya sea como .xlsx o con doble extension
+    ruta = Path("seed/catalogo_mercantil.xlsx")
+    if not ruta.exists():
+        ruta = Path("seed/catalogo_mercantil.csv.xlsx")
+    if not ruta.exists():
+        console.print(f"[red]ERROR: No se encontró el archivo de catálogo en seed/")
+        return
+
+    console.print("Alimentando catálogo mercantil de estadística...")
+
+    clase = EstClase.query.filter_by(clave="MERCANTIL").first()
+    if not clase:
+        clase = EstClase(clave="MERCANTIL", descripcion="Materia Mercantil")
+        clase.save()
+
+    autoridad = Autoridad.query.filter(Autoridad.estatus == "A").first()
+    wb = openpyxl.load_workbook(ruta)
+    hoja = wb.active
+
+    def clave_limpia(t):
+        return re.sub(r"[^A-Za-z0-9]+", "_", t).strip("_").upper()[:60]
+
+    unidad_actual = None
+    u_count = 0
+    v_count = 0
+
+    for fila in hoja.iter_rows(values_only=True):
+        if not fila or not any(fila):
+            continue
+        c0 = str(fila[0]).strip() if fila[0] else ""
+        c2 = str(fila[2]).strip() if len(fila) > 2 and fila[2] else ""
+
+        if ("Unidad de" in c0 or "Enlace Judicial" in c0) and len(c0) < 80:
+            k = clave_limpia(c0)
+            unidad_actual = EstUnidad.query.filter_by(clave=k).first()
+            if not unidad_actual:
+                unidad_actual = EstUnidad(clave=k, descripcion=c0, autoridad=autoridad, est_clase=clase)
+                unidad_actual.save()
+                u_count += 1
+
+        if c2 and c2 != "Variables" and c2 != "None" and unidad_actual:
+            kv = clave_limpia(c2)
+            var = EstVariable.query.filter_by(clave=kv).first()
+            if not var:
+                var = EstVariable(clave=kv, descripcion=c2.replace("?", ""), tipo_dato="INT", unidad_medida="número")
+                var.save()
+                v_count += 1
+            asoc = EstUnidadVariable.query.filter_by(est_unidad_id=unidad_actual.id, est_variable_id=var.id).first()
+            if not asoc:
+                EstUnidadVariable(est_unidad=unidad_actual, est_variable=var, obligatoria=True).save()
+
+    console.print(f"[green]{u_count} unidades y {v_count} variables alimentadas con éxito.")
 
 def copiar_edictos(conn_pro, cursor_pro, conn_dev, cursor_dev):
     """Copiar la tabla edictos de la BD producción (túnel SSH) a la BD local"""
@@ -1807,6 +1870,14 @@ def inicializar():
     crear_trigger_ultimo_evento("dgt_digitalizaciones", "dgt_digitalizaciones_bitacoras", "dgt_digitalizacion_id")
     console.print("[green]La base de datos se ha inicializado correctamente.")
 
+@db.command()
+def alimentar_estadistica():
+    """Alimentar el catálogo de estadística mercantil"""
+    console = Console()
+    if DEPLOYMENT_ENVIRONMENT == "PRODUCTION":
+        console.print("[red]PROHIBIDO en producción.")
+        sys.exit(1)
+    alimentar_estadistica_mercantil()
 
 @db.command()
 def alimentar():
@@ -1830,6 +1901,7 @@ def alimentar():
     alimentar_dgt_tipos()
     alimentar_dgt_depositos()
     alimentar_dgt_rutas()
+    alimentar_estadistica_mercantil()
     console.print("[green]La base de datos se ha alimentado correctamente.")
 
 

@@ -62,7 +62,7 @@ def datatable_json():
                     "url": url_for("est_unidades_usuarios.detail", est_unidad_usuario_id=resultado.id),
                 },
                 "unidad_clave": resultado.est_unidad.clave if resultado.est_unidad else "",
-                "usuario_username": resultado.usuario.username if resultado.usuario else "",
+                "usuario_email": resultado.usuario.email if resultado.usuario else "",
                 "usuario_nombre": resultado.usuario.nombre if resultado.usuario else "",
             }
         )
@@ -127,7 +127,9 @@ def new():
             bitacora = Bitacora(
                 modulo=Modulo.query.filter_by(nombre=MODULO).first(),
                 usuario=current_user,
-                descripcion=safe_message(f"Asignado usuario {est_unidad_usuario.usuario.username} a unidad {est_unidad_usuario.est_unidad.clave}"),
+                descripcion=safe_message(
+                    f"Asignado usuario {est_unidad_usuario.usuario.email} a unidad {est_unidad_usuario.est_unidad.clave}"
+                ),
                 url=url_for("est_unidades_usuarios.detail", est_unidad_usuario_id=est_unidad_usuario.id),
             )
             bitacora.save()
@@ -158,7 +160,9 @@ def edit(est_unidad_usuario_id):
             bitacora = Bitacora(
                 modulo=Modulo.query.filter_by(nombre=MODULO).first(),
                 usuario=current_user,
-                descripcion=safe_message(f"Editada asignación usuario {est_unidad_usuario.usuario.username} - unidad {est_unidad_usuario.est_unidad.clave}"),
+                descripcion=safe_message(
+                    f"Editada asignación usuario {est_unidad_usuario.usuario.email} - unidad {est_unidad_usuario.est_unidad.clave}"
+                ),
                 url=url_for("est_unidades_usuarios.detail", est_unidad_usuario_id=est_unidad_usuario.id),
             )
             bitacora.save()

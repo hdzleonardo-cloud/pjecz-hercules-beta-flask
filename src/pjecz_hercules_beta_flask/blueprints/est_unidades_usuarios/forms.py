@@ -25,6 +25,6 @@ class EstUnidadUsuarioForm(FlaskForm):
             for u in EstUnidad.query.filter_by(estatus="A").order_by(EstUnidad.clave).all()
         ]
         self.usuario.choices = [
-            (usr.id, f"{usr.username} - {usr.nombre}")
-            for usr in Usuario.query.filter_by(estatus="A").order_by(Usuario.username).all()
+            (usr.id, f"{usr.email} - {usr.nombre}")
+            for usr in Usuario.query.filter_by(estatus="A").order_by(Usuario.email).all()
         ]

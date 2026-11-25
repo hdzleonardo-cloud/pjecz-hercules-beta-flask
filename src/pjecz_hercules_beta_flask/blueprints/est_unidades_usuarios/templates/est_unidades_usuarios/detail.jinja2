@@ -22,7 +22,7 @@
     {% call detail.card(estatus=est_unidad_usuario.estatus) %}
         {{ detail.label_value('ID', est_unidad_usuario.id) }}
         {{ detail.label_value('Unidad', est_unidad_usuario.est_unidad.clave + ' - ' + est_unidad_usuario.est_unidad.descripcion, url_for('est_unidades.detail', est_unidad_id=est_unidad_usuario.est_unidad_id)) }}
-        {{ detail.label_value('Usuario', est_unidad_usuario.usuario.username + ' (' + est_unidad_usuario.usuario.nombre + ')') }}
+        {{ detail.label_value('Usuario', est_unidad_usuario.usuario.email + ' (' + est_unidad_usuario.usuario.nombre + ')') }}
     {% endcall %}
 {% endblock %}
 
